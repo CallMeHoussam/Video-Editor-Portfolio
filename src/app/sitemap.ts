@@ -1,9 +1,13 @@
 import { MetadataRoute } from 'next';
-import { getPublishedProjects } from '@/lib/cms-store';
+import { getPortfolioDataAsync, selectPublishedProjects } from '@/lib/cms-store';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://evoless.com';
-  const projects = getPublishedProjects();
+  const data = await getPortfolioDataAsync();
+  const projects = selectPublishedProjects(data);
 
   const entries: MetadataRoute.Sitemap = [
     {

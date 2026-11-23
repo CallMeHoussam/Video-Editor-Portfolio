@@ -12,12 +12,25 @@ import {
   SkillGroup
 } from '@/types/portfolio';
 import { initialPortfolioData } from '@/data/initial-data';
-import { loadPortfolioDataFromDb, savePortfolioDataToDb, getDbConfigStatus } from './persistent-db';
+import {
+  loadPortfolioDataFromDb,
+  savePortfolioDataToDb,
+  seedPortfolioDataInDbIfEmpty,
+  getDbConfigStatus,
+  PersistentDbProvider
+} from './persistent-db';
 
 const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'portfolio-store.json');
 
-// Memory cache for serverless environments where fs might be read-only
+// Memory cache only used within an active runtime when DB is unavailable
 let memoryStore: PortfolioData | null = null;
+
+export interface SavePortfolioResult {
+  success: boolean;
+  provider: PersistentDbProvider;
+  code?: 'PERSISTENCE_NOT_CONFIGURED' | 'PERSISTENCE_WRITE_FAILED' | 'READ_ONLY_FS';
+  error?: string;
+}
 
 const DEFAULT_FOLDERS: Folder[] = [
   {
@@ -82,18 +95,20 @@ const DEFAULT_FOLDERS: Folder[] = [
   }
 ];
 
-function ensureFoldersAndMigration(data: PortfolioData): PortfolioData {
+export function isVercelRuntime(): boolean {
+  return Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
+function ensureFoldersAndMigration(data: PortfolioData, allowDiskWrite = false): PortfolioData {
   let needsSave = false;
 
-  // Initialize folders if not present
   if (!data.folders || !Array.isArray(data.folders) || data.folders.length === 0) {
     data.folders = JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
     needsSave = true;
   }
 
-  // Ensure every project has a valid folderId pointing to an actual folder or 'general'
   const validFolderIds = new Set((data.folders || []).map((f) => f.id));
-  data.projects.forEach(project => {
+  (data.projects || []).forEach(project => {
     const hasValidFolder = project.folderId === 'general' || (project.folderId && validFolderIds.has(project.folderId));
     if (!hasValidFolder) {
       if (project.slug.includes('mama-rahik') && validFolderIds.has('mama-rahik')) {
@@ -110,7 +125,7 @@ function ensureFoldersAndMigration(data: PortfolioData): PortfolioData {
     }
   });
 
-  if (needsSave) {
+  if (needsSave && allowDiskWrite && !isVercelRuntime()) {
     try {
       fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
     } catch {
@@ -121,87 +136,191 @@ function ensureFoldersAndMigration(data: PortfolioData): PortfolioData {
   return data;
 }
 
-export function getPortfolioData(): PortfolioData {
+function readLocalJsonOrInitial(): PortfolioData {
   try {
     if (fs.existsSync(DATA_FILE_PATH)) {
       const fileContent = fs.readFileSync(DATA_FILE_PATH, 'utf-8');
       const parsed = JSON.parse(fileContent);
-      const migrated = ensureFoldersAndMigration(parsed);
+      return ensureFoldersAndMigration(parsed, true);
+    }
+  } catch (err) {
+    console.warn('[CMS Store] Failed to read local JSON data file:', err);
+  }
+
+  const fallback = JSON.parse(JSON.stringify(initialPortfolioData));
+  return ensureFoldersAndMigration(fallback, false);
+}
+
+/**
+ * Synchronous getter (for local dev / legacy callers).
+ * NOTE: Server Components & API routes MUST use getPortfolioDataAsync() so DB changes are reflected.
+ */
+export function getPortfolioData(): PortfolioData {
+  // If DB is configured and we already loaded fresh DB data into memoryStore, prefer memoryStore over stale JSON
+  const dbStatus = getDbConfigStatus();
+  if (dbStatus.isConfigured && memoryStore) {
+    return memoryStore;
+  }
+
+  try {
+    if (fs.existsSync(DATA_FILE_PATH)) {
+      const fileContent = fs.readFileSync(DATA_FILE_PATH, 'utf-8');
+      const parsed = JSON.parse(fileContent);
+      const migrated = ensureFoldersAndMigration(parsed, true);
       memoryStore = migrated;
       return migrated;
-    } else {
-      // Initialize on disk for persistent zero-code editing
+    } else if (!isVercelRuntime()) {
       const dir = path.dirname(DATA_FILE_PATH);
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
       const initial = JSON.parse(JSON.stringify(initialPortfolioData));
-      const migrated = ensureFoldersAndMigration(initial);
+      const migrated = ensureFoldersAndMigration(initial, true);
       fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(migrated, null, 2), 'utf-8');
       memoryStore = migrated;
       return memoryStore;
     }
   } catch (err) {
-    console.warn('[CMS Store] Failed to read data file, using default data:', err);
+    console.warn('[CMS Store] Failed to read data file, using fallback:', err);
   }
 
   if (memoryStore) {
     return memoryStore;
   }
-  // Fallback to initial data
+
   const fallback = JSON.parse(JSON.stringify(initialPortfolioData));
-  memoryStore = ensureFoldersAndMigration(fallback);
+  memoryStore = ensureFoldersAndMigration(fallback, false);
   return memoryStore;
 }
 
+/**
+ * Async loader — ALWAYS reads live data from persistent cloud DB in production when configured.
+ */
 export async function getPortfolioDataAsync(): Promise<PortfolioData> {
   const dbStatus = getDbConfigStatus();
   if (dbStatus.isConfigured) {
-    try {
-      const dbData = await loadPortfolioDataFromDb();
-      if (dbData) {
-        const migrated = ensureFoldersAndMigration(dbData);
-        memoryStore = migrated;
-        return migrated;
-      } else {
-        // First run with persistent DB configured: seed it from existing local JSON store or initial data
-        const localData = getPortfolioData();
-        await savePortfolioDataToDb(localData);
-        memoryStore = localData;
-        return localData;
+    const loadResult = await loadPortfolioDataFromDb();
+
+    if (loadResult.status === 'found') {
+      const migrated = ensureFoldersAndMigration(loadResult.data, false);
+      memoryStore = migrated;
+      return migrated;
+    }
+
+    if (loadResult.status === 'empty') {
+      // Safe first-run seed ONLY when DB row genuinely does not exist yet
+      const seedSource = readLocalJsonOrInitial();
+      const seedRes = await seedPortfolioDataInDbIfEmpty(seedSource);
+      if (seedRes.ok) {
+        const verifyLoad = await loadPortfolioDataFromDb();
+        if (verifyLoad.status === 'found') {
+          const migrated = ensureFoldersAndMigration(verifyLoad.data, false);
+          memoryStore = migrated;
+          return migrated;
+        }
       }
-    } catch (err) {
-      console.warn('[CMS Store] Failed to load from persistent database, falling back to local store:', err);
+      memoryStore = seedSource;
+      return seedSource;
+    }
+
+    if (loadResult.status === 'error') {
+      console.error('[CMS Store] Persistent DB read error (preserving DB, using fallback for render):', loadResult.error);
+      if (memoryStore) return memoryStore;
+      return readLocalJsonOrInitial();
     }
   }
 
-  return getPortfolioData();
+  const localData = readLocalJsonOrInitial();
+  memoryStore = localData;
+  return localData;
 }
 
-export async function savePortfolioDataAsync(data: PortfolioData): Promise<boolean> {
-  memoryStore = data;
-
+/**
+ * Persists portfolio changes safely.
+ * Never claims success if persistent DB write fails OR if running on Vercel without a persistent backend!
+ */
+export async function savePortfolioDataAsync(data: PortfolioData): Promise<SavePortfolioResult> {
+  const normalized = ensureFoldersAndMigration(JSON.parse(JSON.stringify(data)), false);
   const dbStatus = getDbConfigStatus();
+
   if (dbStatus.isConfigured) {
-    try {
-      await savePortfolioDataToDb(data);
-    } catch (err) {
-      console.error('[CMS Store] Failed to persist data to database:', err);
+    const dbRes = await savePortfolioDataToDb(normalized);
+    if (!dbRes.ok) {
+      return {
+        success: false,
+        provider: dbRes.provider,
+        code: 'PERSISTENCE_WRITE_FAILED',
+        error: `Failed to persist changes to ${dbStatus.label}: ${dbRes.error || 'Unknown database error.'}`,
+      };
     }
+
+    memoryStore = normalized;
+
+    // Best-effort sync to local JSON file during local development only
+    if (!isVercelRuntime()) {
+      try {
+        const dir = path.dirname(DATA_FILE_PATH);
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(normalized, null, 2), 'utf-8');
+      } catch {
+        // Ignore in read-only runtimes; cloud DB save already succeeded
+      }
+    }
+
+    return {
+      success: true,
+      provider: dbRes.provider,
+    };
   }
 
-  return savePortfolioData(data);
+  // No cloud DB configured:
+  // Refuse to fake-save on Vercel serverless where the filesystem is ephemeral/read-only.
+  if (isVercelRuntime()) {
+    return {
+      success: false,
+      provider: 'local-json',
+      code: 'PERSISTENCE_NOT_CONFIGURED',
+      error:
+        'Production storage is not configured on Vercel. Add Neon Postgres (POSTGRES_URL), Supabase (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY), Vercel KV/Upstash, or Cloudflare R2 credentials in Vercel Environment Variables so published changes persist.',
+    };
+  }
+
+  // Local development filesystem write
+  try {
+    const dir = path.dirname(DATA_FILE_PATH);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(normalized, null, 2), 'utf-8');
+    memoryStore = normalized;
+    return {
+      success: true,
+      provider: 'local-json',
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[CMS Store] Failed to write local JSON file:', msg);
+    return {
+      success: false,
+      provider: 'local-json',
+      code: 'READ_ONLY_FS',
+      error: `Filesystem is read-only and no database is configured (${msg}).`,
+    };
+  }
 }
 
 export function savePortfolioData(data: PortfolioData): boolean {
   memoryStore = data;
 
-  // Background sync to database if configured
   const dbStatus = getDbConfigStatus();
   if (dbStatus.isConfigured) {
     savePortfolioDataToDb(data).catch((err) => {
       console.error('[CMS Store Background Sync Error]:', err);
     });
+  }
+
+  if (isVercelRuntime() && !dbStatus.isConfigured) {
+    return false;
   }
 
   try {
@@ -213,37 +332,58 @@ export function savePortfolioData(data: PortfolioData): boolean {
     return true;
   } catch (err) {
     console.warn('[CMS Store] Failed to write data file to disk:', err);
-    return true;
+    return dbStatus.isConfigured;
   }
 }
 
 // ==========================================
-// FOLDER HELPERS
+// PURE DATA SELECTORS (SAFE FOR ASYNC SSR)
 // ==========================================
 
-export function getFolders(): Folder[] {
-  const data = getPortfolioData();
+export function selectFolders(data: PortfolioData): Folder[] {
   const folders = data.folders || [];
   return [...folders].sort((a, b) => a.order - b.order);
 }
 
-export function getFolderBySlug(slug: string): Folder | undefined {
-  const folders = getFolders();
+export function selectFolderBySlug(data: PortfolioData, slug: string): Folder | undefined {
+  const folders = selectFolders(data);
   return folders.find(f => f.slug === slug || f.id === slug);
 }
 
-/**
- * Returns only folders that contain at least one published video.
- * Do not display empty folders publicly.
- */
-export function getPublishedFolders(): {
+export function selectPublishedProjects(data: PortfolioData): Project[] {
+  return (data.projects || [])
+    .filter(p => p.published)
+    .sort((a, b) => a.order - b.order);
+}
+
+export function selectAllProjects(data: PortfolioData): Project[] {
+  return [...(data.projects || [])].sort((a, b) => a.order - b.order);
+}
+
+export function selectProjectBySlug(data: PortfolioData, slug: string): Project | undefined {
+  return (data.projects || []).find(p => p.slug === slug);
+}
+
+export function selectProjectsInFolder(data: PortfolioData, folderId: string, onlyPublished = true): Project[] {
+  const projects = (data.projects || []).filter(p => p.folderId === folderId);
+  const filtered = onlyPublished ? projects.filter(p => p.published) : projects;
+  return filtered.sort((a, b) => a.order - b.order);
+}
+
+export function selectBestOneForFolder(data: PortfolioData, folderId: string): Project | undefined {
+  const folderProjects = selectProjectsInFolder(data, folderId, true);
+  if (folderProjects.length === 0) return undefined;
+  return folderProjects.find(p => p.featured) || folderProjects[0];
+}
+
+export function selectPublishedFolders(data: PortfolioData): {
   folder: Folder;
   projects: Project[];
   bestOne: Project;
   count: number;
 }[] {
-  const folders = getFolders();
-  const publishedProjects = getPublishedProjects();
+  const folders = selectFolders(data);
+  const publishedProjects = selectPublishedProjects(data);
 
   const results: {
     folder: Folder;
@@ -255,7 +395,6 @@ export function getPublishedFolders(): {
   for (const folder of folders) {
     const folderProjects = publishedProjects.filter(p => p.folderId === folder.id || p.folderId === folder.slug);
     if (folderProjects.length > 0) {
-      // Find Best One or default to the first published video in folder
       const bestOne = folderProjects.find(p => p.featured) || folderProjects[0];
       results.push({
         folder,
@@ -269,52 +408,9 @@ export function getPublishedFolders(): {
   return results;
 }
 
-export function getProjectsInFolder(folderId: string, onlyPublished = true): Project[] {
-  const data = getPortfolioData();
-  const projects = data.projects.filter(p => p.folderId === folderId);
-  const filtered = onlyPublished ? projects.filter(p => p.published) : projects;
-  return filtered.sort((a, b) => a.order - b.order);
-}
+export function selectRelatedProjects(data: PortfolioData, currentProject: Project, limit = 3): Project[] {
+  const all = selectPublishedProjects(data).filter(p => p.id !== currentProject.id);
 
-export function getBestOneForFolder(folderId: string): Project | undefined {
-  const folderProjects = getProjectsInFolder(folderId, true);
-  if (folderProjects.length === 0) return undefined;
-  // Look for featured, or sensible default (first published project)
-  return folderProjects.find(p => p.featured) || folderProjects[0];
-}
-
-export function getGeneralProjects(onlyPublished = true): Project[] {
-  const data = getPortfolioData();
-  const projects = data.projects.filter(p => !p.folderId || p.folderId === 'general');
-  const filtered = onlyPublished ? projects.filter(p => p.published) : projects;
-  return filtered.sort((a, b) => a.order - b.order);
-}
-
-// ==========================================
-// PROJECT HELPERS
-// ==========================================
-
-export function getPublishedProjects(): Project[] {
-  const data = getPortfolioData();
-  return data.projects
-    .filter(p => p.published)
-    .sort((a, b) => a.order - b.order);
-}
-
-export function getAllProjects(): Project[] {
-  const data = getPortfolioData();
-  return data.projects.sort((a, b) => a.order - b.order);
-}
-
-export function getProjectBySlug(slug: string): Project | undefined {
-  const data = getPortfolioData();
-  return data.projects.find(p => p.slug === slug);
-}
-
-export function getRelatedProjects(currentProject: Project, limit = 3): Project[] {
-  const all = getPublishedProjects().filter(p => p.id !== currentProject.id);
-
-  // Score by shared folder, categories, or aspect ratio
   const scored = all.map(p => {
     let score = 0;
     if (p.folderId && currentProject.folderId && p.folderId === currentProject.folderId) {
@@ -334,36 +430,97 @@ export function getRelatedProjects(currentProject: Project, limit = 3): Project[
   return scored.slice(0, limit).map(item => item.project);
 }
 
+export function selectCategories(data: PortfolioData): Category[] {
+  return [...(data.categories || [])].sort((a, b) => a.order - b.order);
+}
+
+export function selectServices(data: PortfolioData): Service[] {
+  return [...(data.services || [])].sort((a, b) => a.order - b.order);
+}
+
+export function selectExperiences(data: PortfolioData): WorkExperience[] {
+  return [...(data.experiences || [])].sort((a, b) => a.order - b.order);
+}
+
+export function selectEducation(data: PortfolioData): Education[] {
+  return [...(data.education || [])].sort((a, b) => a.order - b.order);
+}
+
+export function selectSkills(data: PortfolioData): SkillGroup[] {
+  return [...(data.skills || [])].sort((a, b) => a.order - b.order);
+}
+
+export function selectSiteSettings(data: PortfolioData): SiteSettings {
+  return data.settings;
+}
+
 // ==========================================
-// METADATA & SETTINGS HELPERS
+// LEGACY SYNCHRONOUS WRAPPERS
 // ==========================================
 
-export function getCategories(): Category[] {
+export function getFolders(): Folder[] {
+  return selectFolders(getPortfolioData());
+}
+
+export function getFolderBySlug(slug: string): Folder | undefined {
+  return selectFolderBySlug(getPortfolioData(), slug);
+}
+
+export function getPublishedFolders() {
+  return selectPublishedFolders(getPortfolioData());
+}
+
+export function getProjectsInFolder(folderId: string, onlyPublished = true): Project[] {
+  return selectProjectsInFolder(getPortfolioData(), folderId, onlyPublished);
+}
+
+export function getBestOneForFolder(folderId: string): Project | undefined {
+  return selectBestOneForFolder(getPortfolioData(), folderId);
+}
+
+export function getGeneralProjects(onlyPublished = true): Project[] {
   const data = getPortfolioData();
-  return (data.categories || []).sort((a, b) => a.order - b.order);
+  const projects = data.projects.filter(p => !p.folderId || p.folderId === 'general');
+  const filtered = onlyPublished ? projects.filter(p => p.published) : projects;
+  return filtered.sort((a, b) => a.order - b.order);
+}
+
+export function getPublishedProjects(): Project[] {
+  return selectPublishedProjects(getPortfolioData());
+}
+
+export function getAllProjects(): Project[] {
+  return selectAllProjects(getPortfolioData());
+}
+
+export function getProjectBySlug(slug: string): Project | undefined {
+  return selectProjectBySlug(getPortfolioData(), slug);
+}
+
+export function getRelatedProjects(currentProject: Project, limit = 3): Project[] {
+  return selectRelatedProjects(getPortfolioData(), currentProject, limit);
+}
+
+export function getCategories(): Category[] {
+  return selectCategories(getPortfolioData());
 }
 
 export function getServices(): Service[] {
-  const data = getPortfolioData();
-  return (data.services || []).sort((a, b) => a.order - b.order);
+  return selectServices(getPortfolioData());
 }
 
 export function getExperiences(): WorkExperience[] {
-  const data = getPortfolioData();
-  return (data.experiences || []).sort((a, b) => a.order - b.order);
+  return selectExperiences(getPortfolioData());
 }
 
 export function getEducation(): Education[] {
-  const data = getPortfolioData();
-  return (data.education || []).sort((a, b) => a.order - b.order);
+  return selectEducation(getPortfolioData());
 }
 
 export function getSkills(): SkillGroup[] {
-  const data = getPortfolioData();
-  return (data.skills || []).sort((a, b) => a.order - b.order);
+  return selectSkills(getPortfolioData());
 }
 
 export function getSiteSettings(): SiteSettings {
-  const data = getPortfolioData();
-  return data.settings;
+  return selectSiteSettings(getPortfolioData());
 }

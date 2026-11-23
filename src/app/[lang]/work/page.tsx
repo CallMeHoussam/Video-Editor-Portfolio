@@ -2,11 +2,20 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Locale } from '@/types/portfolio';
-import { getPublishedProjects, getFolders, getCategories, getSiteSettings } from '@/lib/cms-store';
+import {
+  getPortfolioDataAsync,
+  selectPublishedProjects,
+  selectFolders,
+  selectCategories,
+  selectSiteSettings,
+} from '@/lib/cms-store';
 import { Navbar } from '@/components/Navbar';
 import { PortfolioSection } from '@/components/PortfolioSection';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { Footer } from '@/components/Footer';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function generateMetadata({
   params
@@ -48,14 +57,15 @@ export default async function WorkArchivePage({
   }
 
   const locale = lang as Locale;
-  const settings = getSiteSettings();
-  const projects = getPublishedProjects();
-  const folders = getFolders();
-  const categories = getCategories();
+  const data = await getPortfolioDataAsync();
+  const settings = selectSiteSettings(data);
+  const projects = selectPublishedProjects(data);
+  const folders = selectFolders(data);
+  const categories = selectCategories(data);
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar locale={locale} />
+      <Navbar locale={locale} settings={settings} />
 
       <main className="flex-1 pt-24">
         <PortfolioSection

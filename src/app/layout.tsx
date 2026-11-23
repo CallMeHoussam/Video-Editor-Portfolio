@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { Syne, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { getSiteSettings } from '@/lib/cms-store';
+import { getPortfolioDataAsync, selectSiteSettings } from '@/lib/cms-store';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const syne = Syne({
   subsets: ['latin'],
@@ -68,13 +71,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = getSiteSettings();
-  const defaultTheme: 'dark' | 'light' = settings.defaultTheme === 'light' ? 'light' : 'dark';
+  const data = await getPortfolioDataAsync();
+  const settings = selectSiteSettings(data);
+  const defaultTheme: 'dark' | 'light' = settings?.defaultTheme === 'light' ? 'light' : 'dark';
 
   return (
     <html

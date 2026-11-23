@@ -3,15 +3,19 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Locale } from '@/types/portfolio';
 import {
-  getFolderBySlug,
-  getProjectsInFolder,
-  getBestOneForFolder,
-  getSiteSettings
+  getPortfolioDataAsync,
+  selectFolderBySlug,
+  selectProjectsInFolder,
+  selectBestOneForFolder,
+  selectSiteSettings,
 } from '@/lib/cms-store';
 import { Navbar } from '@/components/Navbar';
 import { FolderView } from '@/components/FolderView';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { Footer } from '@/components/Footer';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function generateMetadata({
   params
@@ -19,7 +23,8 @@ export async function generateMetadata({
   params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
-  const folder = getFolderBySlug(slug);
+  const data = await getPortfolioDataAsync();
+  const folder = selectFolderBySlug(data, slug);
 
   if (!folder) {
     return { title: 'Folder Not Found — Evoless' };
@@ -54,26 +59,27 @@ export default async function FolderPage({
   }
 
   const locale = lang as Locale;
-  const folder = getFolderBySlug(slug);
+  const data = await getPortfolioDataAsync();
+  const folder = selectFolderBySlug(data, slug);
 
   if (!folder) {
     notFound();
   }
 
   // Get published projects for this folder
-  const projects = getProjectsInFolder(folder.id, true);
+  const projects = selectProjectsInFolder(data, folder.id, true);
 
   // If no published videos in this folder, do not display publicly
   if (projects.length === 0) {
     notFound();
   }
 
-  const bestOne = getBestOneForFolder(folder.id) || projects[0];
-  const settings = getSiteSettings();
+  const bestOne = selectBestOneForFolder(data, folder.id) || projects[0];
+  const settings = selectSiteSettings(data);
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar locale={locale} />
+      <Navbar locale={locale} settings={settings} />
 
       <main className="flex-1">
         <FolderView

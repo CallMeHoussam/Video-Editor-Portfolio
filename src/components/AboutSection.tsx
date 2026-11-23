@@ -101,74 +101,46 @@ export function AboutSection({
         </Reveal>
 
         {/* Chronological Experience & Education */}
-        <Reveal>
-          <div
-            id="experience"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 py-16 border-b border-[var(--border-subtle)]"
-          >
-            {/* Work Experience */}
-            <div className="lg:col-span-7">
-              <h3 className="font-display text-2xl font-semibold text-[var(--text-primary)] mb-8">
-                {t.experienceTitle}
-              </h3>
-
-              <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
-                {experiences.map((exp) => (
-                  <div key={exp.id} className="py-6">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
-                      <h4 className="font-display text-lg font-medium text-[var(--text-primary)]">
-                        {exp.title[locale] || exp.title.en}
-                      </h4>
-                      <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums shrink-0">
-                        {exp.period}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-[var(--accent)] font-medium mb-3">
-                      {exp.company} · {exp.location}
-                    </p>
-
-                    <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] leading-relaxed">
-                      {(exp.responsibilities[locale] || exp.responsibilities.en).map((resp, rIdx) => (
-                        <li key={rIdx} className="flex items-start gap-2">
-                          <span className="text-[var(--text-dim)]">—</span>
-                          <span>{resp}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {exp.verifiedAchievement?.[locale] && (
-                      <p className="mt-3 text-xs text-[var(--text-primary)] font-medium">
-                        {exp.verifiedAchievement[locale]}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Education & Languages */}
-            <div className="lg:col-span-5 flex flex-col gap-12">
-              <div>
+        {settings.sectionsVisibility?.experience !== false && (
+          <Reveal>
+            <div
+              id="experience"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 py-16 border-b border-[var(--border-subtle)]"
+            >
+              {/* Work Experience */}
+              <div className="lg:col-span-7">
                 <h3 className="font-display text-2xl font-semibold text-[var(--text-primary)] mb-8">
-                  {t.educationTitle}
+                  {t.experienceTitle}
                 </h3>
 
                 <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
-                  {education.map((edu) => (
-                    <div key={edu.id} className="py-5">
-                      <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums block mb-1">
-                        {edu.period}
-                      </span>
-                      <h4 className="font-display text-base font-medium text-[var(--text-primary)] mb-1">
-                        {edu.program[locale] || edu.program.en}
-                      </h4>
-                      <p className="text-xs text-[var(--text-secondary)] mb-2">
-                        {edu.institution}
+                  {experiences.map((exp) => (
+                    <div key={exp.id} className="py-6">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
+                        <h4 className="font-display text-lg font-medium text-[var(--text-primary)]">
+                          {exp.title[locale] || exp.title.en}
+                        </h4>
+                        <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums shrink-0">
+                          {exp.period}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-[var(--accent)] font-medium mb-3">
+                        {exp.company} · {exp.location}
                       </p>
-                      {(edu.focusAreas[locale] || edu.focusAreas.en)?.length > 0 && (
-                        <p className="text-xs text-[var(--text-muted)]">
-                          {(edu.focusAreas[locale] || edu.focusAreas.en).join(' · ')}
+
+                      <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] leading-relaxed">
+                        {(exp.responsibilities[locale] || exp.responsibilities.en).map((resp, rIdx) => (
+                          <li key={rIdx} className="flex items-start gap-2">
+                            <span className="text-[var(--text-dim)]">—</span>
+                            <span>{resp}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {exp.verifiedAchievement?.[locale] && (
+                        <p className="mt-3 text-xs text-[var(--text-primary)] font-medium">
+                          {exp.verifiedAchievement[locale]}
                         </p>
                       )}
                     </div>
@@ -176,28 +148,58 @@ export function AboutSection({
                 </div>
               </div>
 
-              {languages.length > 0 && (
+              {/* Education & Languages */}
+              <div className="lg:col-span-5 flex flex-col gap-12">
                 <div>
-                  <h3 className="font-display text-xl font-semibold text-[var(--text-primary)] mb-5">
-                    {t.languagesTitle}
+                  <h3 className="font-display text-2xl font-semibold text-[var(--text-primary)] mb-8">
+                    {t.educationTitle}
                   </h3>
+
                   <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
-                    {languages.map((lang) => (
-                      <div key={lang.id} className="py-3 flex items-center justify-between text-sm">
-                        <span className="font-medium text-[var(--text-primary)]">
-                          {lang.name[locale] || lang.name.en}
+                    {education.map((edu) => (
+                      <div key={edu.id} className="py-5">
+                        <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums block mb-1">
+                          {edu.period}
                         </span>
-                        <span className="text-xs text-[var(--text-muted)]">
-                          {lang.level[locale] || lang.level.en}
-                        </span>
+                        <h4 className="font-display text-base font-medium text-[var(--text-primary)] mb-1">
+                          {edu.program[locale] || edu.program.en}
+                        </h4>
+                        <p className="text-xs text-[var(--text-secondary)] mb-2">
+                          {edu.institution}
+                        </p>
+                        {(edu.focusAreas[locale] || edu.focusAreas.en)?.length > 0 && (
+                          <p className="text-xs text-[var(--text-muted)]">
+                            {(edu.focusAreas[locale] || edu.focusAreas.en).join(' · ')}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
+
+                {languages.length > 0 && (
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-[var(--text-primary)] mb-5">
+                      {t.languagesTitle}
+                    </h3>
+                    <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
+                      {languages.map((lang) => (
+                        <div key={lang.id} className="py-3 flex items-center justify-between text-sm">
+                          <span className="font-medium text-[var(--text-primary)]">
+                            {lang.name[locale] || lang.name.en}
+                          </span>
+                          <span className="text-xs text-[var(--text-muted)]">
+                            {lang.level[locale] || lang.level.en}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        )}
 
         {/* Disciplines & Software */}
         {skills.length > 0 && (

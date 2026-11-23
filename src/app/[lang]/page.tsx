@@ -4,14 +4,14 @@ import { notFound } from 'next/navigation';
 import { Locale } from '@/types/portfolio';
 import {
   getPortfolioDataAsync,
-  getPublishedProjects,
-  getFolders,
-  getCategories,
-  getServices,
-  getExperiences,
-  getEducation,
-  getSkills,
-  getSiteSettings
+  selectPublishedProjects,
+  selectFolders,
+  selectCategories,
+  selectServices,
+  selectExperiences,
+  selectEducation,
+  selectSkills,
+  selectSiteSettings,
 } from '@/lib/cms-store';
 import { Navbar } from '@/components/Navbar';
 import { CinematicHero } from '@/components/CinematicHero';
@@ -21,6 +21,9 @@ import { AboutSection } from '@/components/AboutSection';
 import { ContactSection } from '@/components/ContactSection';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { Footer } from '@/components/Footer';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function generateMetadata({
   params
@@ -69,18 +72,18 @@ export default async function LocalizedHomePage({
 
   const locale = lang as Locale;
   const data = await getPortfolioDataAsync();
-  const settings = getSiteSettings();
-  const projects = getPublishedProjects();
-  const folders = getFolders();
-  const categories = getCategories();
-  const services = getServices();
-  const experiences = getExperiences();
-  const education = getEducation();
-  const skills = getSkills();
+  const settings = selectSiteSettings(data);
+  const projects = selectPublishedProjects(data);
+  const folders = selectFolders(data);
+  const categories = selectCategories(data);
+  const services = selectServices(data);
+  const experiences = selectExperiences(data);
+  const education = selectEducation(data);
+  const skills = selectSkills(data);
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar locale={locale} />
+      <Navbar locale={locale} settings={settings} />
       
       <main className="flex-1">
         {settings.sectionsVisibility?.hero !== false && (

@@ -2,12 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPortfolioDataAsync, savePortfolioDataAsync } from '@/lib/cms-store';
 import { Folder } from '@/types/portfolio';
 import { verifyAdminRequest } from '@/lib/auth';
-import { revalidatePath } from 'next/cache';
+import { revalidatePortfolioPaths } from '@/lib/revalidate-portfolio';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function GET() {
   const data = await getPortfolioDataAsync();
   const folders = (data.folders || []).sort((a, b) => a.order - b.order);
-  return NextResponse.json({ success: true, folders });
+  return NextResponse.json(
+    { success: true, folders },
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -32,7 +38,6 @@ export async function POST(req: NextRequest) {
     let slug = body.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     if (!slug) slug = `folder-${Date.now()}`;
 
-    // Collision check
     if (data.folders.some(f => f.id === slug || f.slug === slug)) {
       slug = `${slug}-${Date.now().toString().slice(-4)}`;
     }
@@ -53,10 +58,21 @@ export async function POST(req: NextRequest) {
     };
 
     data.folders.push(newFolder);
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: saveResult.code,
+          message: saveResult.error || 'Failed to save new folder.',
+        },
+        { status: 503 }
+      );
+    }
 
-    return NextResponse.json({ success: true, folder: newFolder });
+    revalidatePortfolioPaths({ folderSlug: newFolder.slug });
+
+    return NextResponse.json({ success: true, provider: saveResult.provider, folder: newFolder });
   } catch (err) {
     console.error('Error creating folder:', err);
     return NextResponse.json({ success: false, message: 'Failed to create folder.' }, { status: 500 });
@@ -84,8 +100,14 @@ export async function PUT(req: NextRequest) {
           folder.order = index + 1;
         }
       });
-      await savePortfolioDataAsync(data);
-      revalidatePath('/', 'layout');
+      const saveResult = await savePortfolioDataAsync(data);
+      if (!saveResult.success) {
+        return NextResponse.json(
+          { success: false, code: saveResult.code, message: saveResult.error || 'Failed to save folder order.' },
+          { status: 503 }
+        );
+      }
+      revalidatePortfolioPaths();
       return NextResponse.json({ success: true, folders: data.folders });
     }
 
@@ -116,10 +138,17 @@ export async function PUT(req: NextRequest) {
       order: typeof body.order === 'number' ? body.order : existing.order
     };
 
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        { success: false, code: saveResult.code, message: saveResult.error || 'Failed to update folder.' },
+        { status: 503 }
+      );
+    }
 
-    return NextResponse.json({ success: true, folder: data.folders[index] });
+    revalidatePortfolioPaths({ folderSlug: data.folders[index].slug });
+
+    return NextResponse.json({ success: true, provider: saveResult.provider, folder: data.folders[index] });
   } catch (err) {
     console.error('Error updating folder:', err);
     return NextResponse.json({ success: false, message: 'Failed to update folder.' }, { status: 500 });
@@ -158,10 +187,17 @@ export async function DELETE(req: NextRequest) {
     });
 
     data.folders = filtered;
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        { success: false, code: saveResult.code, message: saveResult.error || 'Failed to delete folder.' },
+        { status: 503 }
+      );
+    }
 
-    return NextResponse.json({ success: true, message: 'Folder deleted successfully.' });
+    revalidatePortfolioPaths({ folderSlug: id });
+
+    return NextResponse.json({ success: true, provider: saveResult.provider, message: 'Folder deleted successfully.' });
   } catch (err) {
     console.error('Error deleting folder:', err);
     return NextResponse.json({ success: false, message: 'Failed to delete folder.' }, { status: 500 });

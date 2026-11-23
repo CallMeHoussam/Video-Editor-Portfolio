@@ -3,7 +3,10 @@ import { getPortfolioDataAsync, savePortfolioDataAsync } from '@/lib/cms-store';
 import { Project } from '@/types/portfolio';
 import { verifyAdminRequest } from '@/lib/auth';
 import { parseVideoUrl, normalizeVideoProvider } from '@/lib/video-utils';
-import { revalidatePath } from 'next/cache';
+import { revalidatePortfolioPaths } from '@/lib/revalidate-portfolio';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function PUT(
   req: NextRequest,
@@ -87,10 +90,28 @@ export async function PUT(
       categories: updates.categories || [targetFolderId || 'general']
     };
 
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: saveResult.code,
+          message: saveResult.error || 'Failed to save project updates to persistent storage.',
+        },
+        { status: 503 }
+      );
+    }
 
-    return NextResponse.json({ success: true, project: data.projects[index] });
+    revalidatePortfolioPaths({
+      projectSlug: data.projects[index].slug,
+      folderSlug: targetFolderId,
+    });
+
+    return NextResponse.json({
+      success: true,
+      provider: saveResult.provider,
+      project: data.projects[index],
+    });
   } catch (err) {
     console.error('Error updating project:', err);
     return NextResponse.json({ success: false, message: 'Failed to update project' }, { status: 500 });
@@ -111,6 +132,7 @@ export async function DELETE(
 
     const { id } = await params;
     const data = await getPortfolioDataAsync();
+    const targetProject = data.projects.find(p => p.id === id);
     const filtered = data.projects.filter(p => p.id !== id);
 
     if (filtered.length === data.projects.length) {
@@ -118,10 +140,28 @@ export async function DELETE(
     }
 
     data.projects = filtered;
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: saveResult.code,
+          message: saveResult.error || 'Failed to delete project from persistent storage.',
+        },
+        { status: 503 }
+      );
+    }
 
-    return NextResponse.json({ success: true, message: 'Project deleted successfully' });
+    revalidatePortfolioPaths({
+      projectSlug: targetProject?.slug,
+      folderSlug: targetProject?.folderId,
+    });
+
+    return NextResponse.json({
+      success: true,
+      provider: saveResult.provider,
+      message: 'Project deleted successfully',
+    });
   } catch (err) {
     console.error('Error deleting project:', err);
     return NextResponse.json({ success: false, message: 'Failed to delete project' }, { status: 500 });

@@ -3,16 +3,17 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Locale } from '@/types/portfolio';
+import { Locale, SiteSettings } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
 import { useTheme } from './ThemeProvider';
 import { Moon, Sun, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   locale: Locale;
+  settings?: SiteSettings;
 }
 
-export function Navbar({ locale }: NavbarProps) {
+export function Navbar({ locale, settings }: NavbarProps) {
   const t = translations[locale].nav;
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
@@ -52,7 +53,9 @@ export function Navbar({ locale }: NavbarProps) {
     }
   };
 
-  const cvHref = locale === 'fr' ? '/files/cv/Houssam_CV_FRA.pdf' : '/files/cv/Houssam_CV_ENG.pdf';
+  const cvHref =
+    settings?.cvFiles?.[locale] ||
+    (locale === 'fr' ? '/files/cv/Houssam_CV_FRA.pdf' : '/files/cv/Houssam_CV_ENG.pdf');
   const cvFileName = locale === 'fr' ? 'Houssam_CV_FR.pdf' : 'Houssam_CV_ENG.pdf';
 
   const navLinks = [

@@ -3,7 +3,10 @@ import { getPortfolioDataAsync, savePortfolioDataAsync } from '@/lib/cms-store';
 import { SiteSettings } from '@/types/portfolio';
 import { verifyAdminRequest } from '@/lib/auth';
 import { parseVideoUrl, normalizeVideoProvider } from '@/lib/video-utils';
-import { revalidatePath } from 'next/cache';
+import { revalidatePortfolioPaths } from '@/lib/revalidate-portfolio';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function PUT(req: NextRequest) {
   try {
@@ -35,15 +38,39 @@ export async function PUT(req: NextRequest) {
       }
     }
 
+    // Deep-merge sectionsVisibility if provided partially
+    const mergedSectionsVisibility = settingsUpdate.sectionsVisibility
+      ? {
+          ...(data.settings.sectionsVisibility || {}),
+          ...settingsUpdate.sectionsVisibility,
+        }
+      : data.settings.sectionsVisibility;
+
     data.settings = {
       ...data.settings,
-      ...settingsUpdate
+      ...settingsUpdate,
+      sectionsVisibility: mergedSectionsVisibility,
     };
 
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: saveResult.code,
+          message: saveResult.error || 'Failed to persist settings.',
+        },
+        { status: 503 }
+      );
+    }
 
-    return NextResponse.json({ success: true, settings: data.settings });
+    revalidatePortfolioPaths();
+
+    return NextResponse.json({
+      success: true,
+      provider: saveResult.provider,
+      settings: data.settings,
+    });
   } catch (err) {
     console.error('Error updating settings:', err);
     return NextResponse.json({ success: false, message: 'Failed to update settings' }, { status: 500 });

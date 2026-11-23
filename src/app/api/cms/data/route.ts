@@ -1,22 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPortfolioDataAsync, savePortfolioDataAsync } from '@/lib/cms-store';
+import { getPortfolioDataAsync, savePortfolioDataAsync, isVercelRuntime } from '@/lib/cms-store';
 import { getDbConfigStatus } from '@/lib/persistent-db';
 import { verifyAdminRequest } from '@/lib/auth';
-import { revalidatePath } from 'next/cache';
+import { revalidatePortfolioPaths } from '@/lib/revalidate-portfolio';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function GET() {
   const data = await getPortfolioDataAsync();
   const dbStatus = getDbConfigStatus();
-  return NextResponse.json({
-    ...data,
-    _persistence: {
-      provider: dbStatus.provider,
-      isPersistent: dbStatus.isConfigured,
-      message: dbStatus.isConfigured
-        ? `Connected to persistent ${dbStatus.provider === 'neon' ? 'Neon Postgres' : 'Supabase'} database`
-        : 'Running on local file storage (changes are ephemeral on Vercel unless POSTGRES_URL or SUPABASE_URL is set)',
+  const onVercel = isVercelRuntime();
+
+  return NextResponse.json(
+    {
+      ...data,
+      _persistence: {
+        provider: dbStatus.provider,
+        label: dbStatus.label,
+        isPersistent: dbStatus.isConfigured,
+        isVercel: onVercel,
+        message: dbStatus.isConfigured
+          ? `Connected to persistent ${dbStatus.label} storage (${dbStatus.tableName}).`
+          : onVercel
+            ? 'Production persistence is NOT configured. Add POSTGRES_URL (Neon), SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, KV_REST_API_URL, or R2 credentials in Vercel Environment Variables.'
+            : 'Running on local file storage (data/portfolio-store.json). Configure a database env var before deploying to Vercel.',
+      },
     },
-  });
+    {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      },
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -33,9 +49,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: 'Invalid portfolio data payload' }, { status: 400 });
     }
 
-    const success = await savePortfolioDataAsync(body);
-    revalidatePath('/', 'layout');
-    return NextResponse.json({ success, message: 'Portfolio data updated successfully' });
+    // Strip internal diagnostic metadata before persisting
+    const cleanPayload = { ...body };
+    delete cleanPayload._persistence;
+
+    const saveResult = await savePortfolioDataAsync(cleanPayload);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: saveResult.code,
+          message: saveResult.error || 'Failed to save portfolio data to persistent storage.',
+        },
+        { status: 503 }
+      );
+    }
+
+    revalidatePortfolioPaths();
+
+    return NextResponse.json({
+      success: true,
+      provider: saveResult.provider,
+      message: 'Portfolio data updated and published successfully',
+    });
   } catch (err) {
     console.error('Error saving portfolio data:', err);
     return NextResponse.json({ success: false, message: 'Failed to update data' }, { status: 500 });

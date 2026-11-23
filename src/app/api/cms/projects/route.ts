@@ -3,7 +3,10 @@ import { getPortfolioDataAsync, savePortfolioDataAsync } from '@/lib/cms-store';
 import { Project } from '@/types/portfolio';
 import { verifyAdminRequest } from '@/lib/auth';
 import { parseVideoUrl, normalizeVideoProvider } from '@/lib/video-utils';
-import { revalidatePath } from 'next/cache';
+import { revalidatePortfolioPaths } from '@/lib/revalidate-portfolio';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function POST(req: NextRequest) {
   try {
@@ -109,10 +112,26 @@ export async function POST(req: NextRequest) {
     };
 
     data.projects.push(projectToSave);
-    await savePortfolioDataAsync(data);
-    revalidatePath('/', 'layout');
 
-    return NextResponse.json({ success: true, project: projectToSave });
+    const saveResult = await savePortfolioDataAsync(data);
+    if (!saveResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: saveResult.code,
+          message: saveResult.error || 'Failed to persist new project.',
+        },
+        { status: 503 }
+      );
+    }
+
+    revalidatePortfolioPaths({ projectSlug: projectToSave.slug, folderSlug: folderId });
+
+    return NextResponse.json({
+      success: true,
+      provider: saveResult.provider,
+      project: projectToSave,
+    });
   } catch (err) {
     console.error('Error creating project:', err);
     return NextResponse.json({ success: false, message: 'Failed to create project.' }, { status: 500 });

@@ -3,15 +3,19 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Locale } from '@/types/portfolio';
 import {
-  getProjectBySlug,
-  getCategories,
-  getRelatedProjects,
-  getSiteSettings
+  getPortfolioDataAsync,
+  selectProjectBySlug,
+  selectCategories,
+  selectRelatedProjects,
+  selectSiteSettings,
 } from '@/lib/cms-store';
 import { Navbar } from '@/components/Navbar';
 import { CaseStudyDetail } from '@/components/CaseStudyDetail';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { Footer } from '@/components/Footer';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export async function generateMetadata({
   params
@@ -19,7 +23,8 @@ export async function generateMetadata({
   params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
-  const project = getProjectBySlug(slug);
+  const data = await getPortfolioDataAsync();
+  const project = selectProjectBySlug(data, slug);
 
   if (!project) {
     return { title: 'Case Study Not Found' };
@@ -71,7 +76,8 @@ export default async function CaseStudyPage({
     notFound();
   }
 
-  const project = getProjectBySlug(slug);
+  const data = await getPortfolioDataAsync();
+  const project = selectProjectBySlug(data, slug);
   if (!project) {
     notFound();
   }
@@ -82,9 +88,9 @@ export default async function CaseStudyPage({
   }
 
   const locale = lang as Locale;
-  const categories = getCategories();
-  const settings = getSiteSettings();
-  const relatedProjects = getRelatedProjects(project, 3);
+  const categories = selectCategories(data);
+  const settings = selectSiteSettings(data);
+  const relatedProjects = selectRelatedProjects(data, project, 3);
 
   // JSON-LD structured data for Video/CreativeWork
   const jsonLd = {
@@ -107,7 +113,7 @@ export default async function CaseStudyPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Navbar locale={locale} />
+      <Navbar locale={locale} settings={settings} />
       
       <main className="flex-1">
         <CaseStudyDetail

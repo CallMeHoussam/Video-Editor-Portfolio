@@ -50,6 +50,13 @@ import {
 
 interface StudioDashboardProps {
   initialData?: PortfolioData | null;
+  initialPersistence?: {
+    provider: string;
+    label?: string;
+    isPersistent: boolean;
+    isVercel?: boolean;
+    message: string;
+  } | null;
 }
 
 type TabType =
@@ -62,7 +69,7 @@ type TabType =
   | 'contact'
   | 'visibility';
 
-export function StudioDashboard({ initialData }: StudioDashboardProps) {
+export function StudioDashboard({ initialData, initialPersistence }: StudioDashboardProps) {
   // Data state
   const [data, setData] = useState<PortfolioData | null>(initialData || null);
   const [activeTab, setActiveTab] = useState<TabType>('videos');
@@ -134,10 +141,12 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
   const [quickFolderName, setQuickFolderName] = useState('');
   const [defaultTheme, setDefaultTheme] = useState<'dark' | 'light'>('dark');
   const [persistenceInfo, setPersistenceInfo] = useState<{
-    provider: 'neon' | 'supabase' | 'none';
+    provider: string;
+    label?: string;
     isPersistent: boolean;
+    isVercel?: boolean;
     message: string;
-  } | null>(null);
+  } | null>(initialPersistence || null);
 
   // Folder Modal State
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
@@ -219,7 +228,7 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
     setFeedback({ type, message });
     setTimeout(() => {
       setFeedback(prev => (prev?.message === message ? null : prev));
-    }, 4000);
+    }, type === 'error' ? 7500 : 4000);
   };
 
   const applyLoadedPortfolio = useCallback((loaded: PortfolioData) => {
@@ -300,7 +309,7 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
 
     fetch('/api/cms/data', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((fetched: (PortfolioData & { _persistence?: { provider: 'neon' | 'supabase' | 'none'; isPersistent: boolean; message: string } }) | null) => {
+      .then((fetched: (PortfolioData & { _persistence?: { provider: string; label?: string; isPersistent: boolean; isVercel?: boolean; message: string } }) | null) => {
         if (active && fetched) {
           if (fetched._persistence) {
             setPersistenceInfo(fetched._persistence);
@@ -393,6 +402,10 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
       heroSubheadline: { en: heroSubheadlineEn.trim(), fr: heroSubheadlineFr.trim() },
       availableBadge: { en: availableBadgeEn.trim(), fr: availableBadgeFr.trim() },
       location: heroLocation.trim(),
+      sectionsVisibility: {
+        ...(data?.settings.sectionsVisibility || {}),
+        showreel: showreelEnabled,
+      },
       showreel: {
         enabled: showreelEnabled,
         provider: parsed?.valid ? normalizeVideoProvider(parsed.provider) : 'placeholder',
@@ -881,12 +894,13 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ featured: updatedFeatured })
       });
+      const resData = await res.json().catch(() => ({}));
 
-      if (res.ok) {
+      if (res.ok && resData.success) {
         showFeedback('success', updatedFeatured ? `Marked "${project.title.en}" as Best One!` : 'Removed Best One status.');
         fetchData();
       } else {
-        showFeedback('error', 'Failed to update status.');
+        showFeedback('error', resData.message || 'Failed to update status.');
       }
     } catch {
       showFeedback('error', 'Error updating status.');
@@ -901,12 +915,13 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ published: updatedStatus })
       });
+      const resData = await res.json().catch(() => ({}));
 
-      if (res.ok) {
+      if (res.ok && resData.success) {
         showFeedback('success', updatedStatus ? `Published "${project.title.en}"` : `Moved "${project.title.en}" to drafts.`);
         fetchData();
       } else {
-        showFeedback('error', 'Failed to update status.');
+        showFeedback('error', resData.message || 'Failed to update status.');
       }
     } catch {
       showFeedback('error', 'Error updating status.');
@@ -929,7 +944,7 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
     const targetProject = folderProjects[targetIndex];
 
     try {
-      await Promise.all([
+      const [res1, res2] = await Promise.all([
         fetch(`/api/cms/projects/${project.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -942,8 +957,13 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
         })
       ]);
 
-      showFeedback('success', 'Order updated.');
-      fetchData();
+      if (res1.ok && res2.ok) {
+        showFeedback('success', 'Order updated.');
+        fetchData();
+      } else {
+        const errData = await (!res1.ok ? res1 : res2).json().catch(() => ({}));
+        showFeedback('error', errData.message || 'Failed to persist new order.');
+      }
     } catch {
       showFeedback('error', 'Failed to reorder.');
     }
@@ -952,12 +972,13 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
   const handleDeleteProject = async (id: string) => {
     try {
       const res = await fetch(`/api/cms/projects/${id}`, { method: 'DELETE' });
-      if (res.ok) {
+      const resData = await res.json().catch(() => ({}));
+      if (res.ok && resData.success) {
         showFeedback('success', 'Video deleted.');
         setDeleteConfirmation(null);
         fetchData();
       } else {
-        showFeedback('error', 'Failed to delete video.');
+        showFeedback('error', resData.message || 'Failed to delete video.');
       }
     } catch {
       showFeedback('error', 'Error deleting video.');
@@ -1003,14 +1024,14 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+      const resData = await res.json().catch(() => ({}));
 
-      if (res.ok) {
+      if (res.ok && resData.success) {
         showFeedback('success', editingFolder ? 'Folder updated!' : 'Folder created!');
         setIsFolderModalOpen(false);
         fetchData();
       } else {
-        const err = await res.json();
-        showFeedback('error', err.message || 'Failed to save folder.');
+        showFeedback('error', resData.message || 'Failed to save folder.');
       }
     } catch {
       showFeedback('error', 'Error saving folder.');
@@ -1020,12 +1041,13 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
   const handleDeleteFolder = async (id: string) => {
     try {
       const res = await fetch(`/api/cms/folders?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
+      const resData = await res.json().catch(() => ({}));
+      if (res.ok && resData.success) {
         showFeedback('success', 'Folder deleted.');
         setDeleteConfirmation(null);
         fetchData();
       } else {
-        showFeedback('error', 'Failed to delete folder.');
+        showFeedback('error', resData.message || 'Failed to delete folder.');
       }
     } catch {
       showFeedback('error', 'Error deleting folder.');
@@ -1055,10 +1077,13 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reorderIds })
       });
+      const resData = await res.json().catch(() => ({}));
 
-      if (res.ok) {
+      if (res.ok && resData.success) {
         showFeedback('success', 'Folder order updated.');
         fetchData();
+      } else {
+        showFeedback('error', resData.message || 'Failed to reorder folders.');
       }
     } catch {
       showFeedback('error', 'Failed to reorder folders.');
@@ -1101,24 +1126,30 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
         <div className="flex items-center gap-2 sm:gap-3">
           {persistenceInfo && (
             <div
-              className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border ${
                 persistenceInfo.isPersistent
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                  : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                  : persistenceInfo.isVercel
+                    ? 'bg-rose-500/10 border-rose-500/40 text-rose-300'
+                    : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
               }`}
               title={persistenceInfo.message}
             >
               <div
                 className={`w-1.5 h-1.5 rounded-full ${
-                  persistenceInfo.isPersistent ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                  persistenceInfo.isPersistent
+                    ? 'bg-emerald-400 animate-pulse'
+                    : persistenceInfo.isVercel
+                      ? 'bg-rose-400 animate-ping'
+                      : 'bg-amber-400'
                 }`}
               />
               <span>
                 {persistenceInfo.isPersistent
-                  ? persistenceInfo.provider === 'neon'
-                    ? 'Neon DB Connected'
-                    : 'Supabase DB Connected'
-                  : 'Local JSON Mode (Dev)'}
+                  ? `Production Database Mode (${persistenceInfo.label || persistenceInfo.provider})`
+                  : persistenceInfo.isVercel
+                    ? 'Database Missing (Vercel Read-Only)'
+                    : 'Local JSON Mode (Dev)'}
               </span>
             </div>
           )}
@@ -1165,6 +1196,23 @@ export function StudioDashboard({ initialData }: StudioDashboardProps) {
 
       {/* MAIN CONTAINER */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+        {persistenceInfo && !persistenceInfo.isPersistent && persistenceInfo.isVercel && (
+          <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-[var(--text-primary)] flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-semibold text-amber-300">
+                Production Database Not Connected on Vercel
+              </p>
+              <p className="text-[var(--text-secondary)] leading-relaxed">
+                Vercel serverless deployments have a read-only filesystem. Publishing from Studio Admin requires a persistent database or cloud store. Add{' '}
+                <code className="font-mono text-[var(--text-primary)]">POSTGRES_URL</code> (recommended: Vercel Storage → Neon free tier),{' '}
+                <code className="font-mono text-[var(--text-primary)]">SUPABASE_URL</code> + <code className="font-mono text-[var(--text-primary)]">SUPABASE_SERVICE_ROLE_KEY</code>,{' '}
+                <code className="font-mono text-[var(--text-primary)]">KV_REST_API_URL</code>, or Cloudflare R2 env vars in Vercel Project Settings, then redeploy.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* TAB NAVIGATION BAR */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 border-b border-[var(--border-subtle)] no-scrollbar">
           <button
