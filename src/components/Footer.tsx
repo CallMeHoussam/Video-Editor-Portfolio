@@ -21,15 +21,16 @@ export function Footer({ locale, settings }: FooterProps) {
   };
 
   const cvHref =
-    settings.cvFiles?.[locale] ||
-    (locale === 'fr' ? '/files/cv/Houssam_CV_FRA.pdf' : '/files/cv/Houssam_CV_ENG.pdf');
+    locale === 'fr'
+      ? settings.cvFiles?.fr || '/files/cv/Houssam_CV_FRA.pdf'
+      : settings.cvFiles?.en || '/files/cv/Houssam_CV_ENG.pdf';
   const cvFileName = locale === 'fr' ? 'Houssam_CV_FR.pdf' : 'Houssam_CV_ENG.pdf';
 
   return (
     <footer className="bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] py-10 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-[var(--border-subtle)]">
-          {/* Brand Identity (No Purple Dot) */}
+          {/* Brand Identity */}
           <div>
             <Link
               href={`/${locale}`}
@@ -126,7 +127,7 @@ export function Footer({ locale, settings }: FooterProps) {
             href="/studio"
             className="text-inherit hover:text-[var(--text-secondary)] transition-colors cursor-pointer select-none py-1"
           >
-            © {new Date().getFullYear()} Evoless · Houssam Elmsafer. {t.rights}
+            © {new Date().getFullYear()} Evoless · {locale === 'ar' ? 'حسام المسافر' : 'Houssam Elmsafer'}. {t.rights}
           </Link>
 
           <button

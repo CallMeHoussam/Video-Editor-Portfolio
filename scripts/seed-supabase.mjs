@@ -62,11 +62,11 @@ const baseStore = JSON.parse(fs.readFileSync(LOCAL_STORE_PATH, 'utf-8'));
 // 1. FIVE ACTIVE PILLAR CATEGORIES (+ "ALL" TAB = 6 TOP-LEVEL TABS)
 // =====================================================================
 const CATEGORIES = [
-  { id: 'e-commerce', slug: 'e-commerce', name: { en: 'E-commerce', fr: 'E-commerce' }, order: 1 },
-  { id: 'educational', slug: 'educational', name: { en: 'Educational', fr: 'Éducatif' }, order: 2 },
-  { id: 'shorts', slug: 'shorts', name: { en: 'Shorts', fr: 'Shorts' }, order: 3 },
-  { id: 'long', slug: 'long', name: { en: 'Long', fr: 'Long Format' }, order: 4 },
-  { id: 'motion-graphics', slug: 'motion-graphics', name: { en: 'Motion Graphics', fr: 'Motion Design' }, order: 5 },
+  { id: 'e-commerce', slug: 'e-commerce', name: { en: 'E-commerce', fr: 'E-commerce', ar: 'التجارة الإلكترونية' }, order: 1 },
+  { id: 'educational', slug: 'educational', name: { en: 'Educational', fr: 'Éducatif', ar: 'تعليمي' }, order: 2 },
+  { id: 'shorts', slug: 'shorts', name: { en: 'Shorts', fr: 'Shorts', ar: 'شورتس' }, order: 3 },
+  { id: 'long', slug: 'long', name: { en: 'Long', fr: 'Long Format', ar: 'فيديوهات طويلة' }, order: 4 },
+  { id: 'motion-graphics', slug: 'motion-graphics', name: { en: 'Motion Graphics', fr: 'Motion Design', ar: 'موشن جرافيك' }, order: 5 },
 ];
 
 // =====================================================================
@@ -79,14 +79,17 @@ const SERVICES = [
     title: {
       en: 'Direct-Response Ads',
       fr: 'Publicités Direct-Response',
+      ar: 'إعلانات الأداء والمبيعات المباشرة',
     },
     tagline: {
       en: 'Scroll-stopping Meta, TikTok & e-commerce spots built to lower CPA.',
       fr: 'Publicités Meta, TikTok et e-commerce pensées pour réduire le CPA.',
+      ar: 'إعلانات تجارية لمتاجر التجارة الإلكترونية ومنصات Meta وTikTok لخفض تكلفة الاكتساب.',
     },
     description: {
       en: 'High-CTR commercial editing engineered around 0–3s hook testing, problem-solution pacing, animated offer callouts, and persuasive sound design.',
       fr: 'Montage publicitaire haute performance construit autour d’accroches 0–3s testées, démonstrations produit et habillage sonore immersif.',
+      ar: 'مونتاج إعلاني مدروس يرتكز على خطافات افتتاحية قوية في الثواني الثلاث الأولى، تسلسل واضح للمشكلة والحل، ومؤثرات صوتية ترفع نسب النقر والشراء.',
     },
     deliverables: {
       en: [
@@ -101,11 +104,18 @@ const SERVICES = [
         'Sound design percutant & mixage vocal',
         'Exports 9:16 optimisés Meta & TikTok Ads',
       ],
+      ar: [
+        'نسخ متعددة باختبارات خطافات افتتاحية (A/B Hooks)',
+        'نصوص متحركة وإبراز العروض والمزايا البيعية',
+        'هندسة صوتية احترافية ومؤثرات انتقالية متقنة',
+        'تصدير عمودي 9:16 مهيأ لإعلانات السوشيال ميديا',
+      ],
     },
     tools: ['Premiere Pro', 'After Effects', 'CapCut Pro'],
     highlight: {
       en: '100k+ organic views & proven ROAS focus',
       fr: '100k+ vues organiques prouvées',
+      ar: 'أكثر من 100 ألف مشاهدة عضوية موثقة',
     },
     order: 1,
   },
@@ -115,14 +125,17 @@ const SERVICES = [
     title: {
       en: 'Authority & Medical Reels',
       fr: 'Capsules Autorité & Médicales',
+      ar: 'ريلز القيادة والعيادات الطبية',
     },
     tagline: {
       en: 'Executive talking-head series for clinicians, educators & creators.',
       fr: 'Séries face caméra pour médecins, experts et créateurs exigeants.',
+      ar: 'سلاسل فيديو عمودية للأطباء، الخبراء، وصناع المحتوى لبناء الموثوقية والانتشار.',
     },
     description: {
       en: 'Retention-focused vertical storytelling turning raw studio footage into authoritative, credible, and binge-worthy social series.',
       fr: 'Montage vertical à haute rétention transformant vos rushs studio en séries crédibles et fluides.',
+      ar: 'سرد بصري عالي الاستبقاء يحوّل التصوير المباشر إلى حلقات جذابة تحافظ على رصانة المتحدث وثقة الجمهور.',
     },
     deliverables: {
       en: [
@@ -137,11 +150,18 @@ const SERVICES = [
         'Nettoyage audio & égalisation studio',
         'Cohérence colorimétrique multi-épisodes',
       ],
+      ar: [
+        'إزالة السكتات بإيقاع متدفق يحافظ على عفوية الإلقاء',
+        'عناوين وترجمة بصرية أنيقة متسقة مع الهوية',
+        'تنقية الصوت ومعالجته بجودة استوديو صافية',
+        'توحيد الهوية اللونية والبصرية لجميع الحلقات',
+      ],
     },
     tools: ['Premiere Pro', 'Audition', 'After Effects'],
     highlight: {
       en: 'Built for watch-time & audience trust',
       fr: 'Conçu pour la rétention & la confiance',
+      ar: 'مصمم لتعزيز الثقة ومدة المشاهدة',
     },
     order: 2,
   },
@@ -151,14 +171,17 @@ const SERVICES = [
     title: {
       en: 'Motion Graphics',
       fr: 'Motion Design & UI',
+      ar: 'الموشن جرافيك وتحريك الواجهات',
     },
     tagline: {
       en: 'Bespoke After Effects character animation, UI mockups & kinetic visuals.',
       fr: 'Animation vectorielle After Effects, interfaces UI et typographie cinétique.',
+      ar: 'تحريك الشخصيات والواجهات التفاعلية والخطوط الحركية عبر After Effects.',
     },
     description: {
       en: 'Technical explainers, interactive glass UI showcases, and custom visual compositing that clarify complex products and elevate perceived value.',
       fr: 'Explainers techniques, démonstrations UI 3D et habillages visuels sur mesure pour valoriser votre produit.',
+      ar: 'فيديوهات توضيحية تقنية، استعراض واجهات UI ثلاثية الأبعاد، وتركيب بصري يبسّط الأفكار المعقدة ويرفع القيمة الإدراكية لعلامتك.',
     },
     deliverables: {
       en: [
@@ -173,11 +196,18 @@ const SERVICES = [
         'Speed ramps & compositing After Effects',
         'Titres animés et packs graphiques dédiés',
       ],
+      ar: [
+        'تحريك الرسوم المتجهة (Vector Animation) والمشاهد التوضيحية',
+        'تحريك بطاقات الواجهات ثلاثية الأبعاد (3D UI)',
+        'خدع بصرية ودمج احترافي على After Effects',
+        'قوالب وعناصر جرافيك حركية مخصصة للعلامة',
+      ],
     },
     tools: ['After Effects', 'Illustrator', 'Photoshop'],
     highlight: {
       en: 'Studio-grade custom keyframing',
       fr: 'Animation sur-mesure image par image',
+      ar: 'تحريك يدوي دقيق بمعايير الاستوديوهات',
     },
     order: 3,
   },
@@ -187,14 +217,17 @@ const SERVICES = [
     title: {
       en: 'Long-Form Storytelling',
       fr: 'Storytelling Long Format',
+      ar: 'السرد الطويل والأفلام الوثائقية',
     },
     tagline: {
       en: 'Widescreen 16:9 documentaries, broadcast TV segments & YouTube narratives.',
       fr: 'Documentaires 16:9, sujets TV broadcast et récits YouTube structurés.',
+      ar: 'أفلام وثائقية 16:9، تقارير تلفزيونية، ومونتاج يوتيوب متكامل السرد.',
     },
     description: {
       en: 'End-to-end narrative assembly, multi-cam synchronization, documentary pacing, and color grading tailored for widescreen cinema viewing.',
       fr: 'Montage narratif intégral, synchronisation multi-caméras, rythme documentaire et étalonnage grand format 16:9.',
+      ar: 'بناء سردي متكامل من فرز اللقطات ومزامنة الكاميرات المتعددة إلى الإيقاع الوثائقي والتلوين السينمائي للشاشة العريضة.',
     },
     deliverables: {
       en: [
@@ -209,11 +242,18 @@ const SERVICES = [
         'Habillage antenne & synthés broadcast',
         'Mixage audio multi-pistes & rendu 16:9',
       ],
+      ar: [
+        'مزامنة متعددة الكاميرات للاستوديو والتصوير الميداني',
+        'هيكلة السرد القصصي وضبط الإيقاع التحريري',
+        'عناوين شريطية وانتقالات تلفزيونية احترافية',
+        'مكساج صوتي متعدد المسارات وإخراج 16:9 سينمائي',
+      ],
     },
     tools: ['Premiere Pro', 'DaVinci Resolve', 'Audition'],
     highlight: {
       en: 'Broadcast & documentary precision',
       fr: 'Précision documentaire & TV broadcast',
+      ar: 'دقة وثائقية ومعايير بث تلفزيوني',
     },
     order: 4,
   },
@@ -227,40 +267,44 @@ const FOLDERS = [
   {
     id: 'tucoso',
     slug: 'tucoso',
-    name: { en: 'TUCOSO', fr: 'TUCOSO' },
+    name: { en: 'TUCOSO', fr: 'TUCOSO', ar: 'TUCOSO — توكوسو' },
     description: {
       en: 'E-commerce — High-CTR direct-response commercials and paid social ad creatives.',
       fr: 'E-commerce — Publicités haute conversion et créatives d’acquisition.',
+      ar: 'التجارة الإلكترونية — إعلانات بيع مباشر مصممة لتحقيق أعلى معدل نقر ومبيعات.',
     },
     order: 1,
   },
   {
     id: 'mama-rahik-commercial',
     slug: 'mama-rahik-commercial',
-    name: { en: 'Mama Rahik — Commercial Spots', fr: 'Mama Rahik — Spots Publicitaires' },
+    name: { en: 'Mama Rahik — Commercial Spots', fr: 'Mama Rahik — Spots Publicitaires', ar: 'Mama Rahik — إعلانات تجارية' },
     description: {
       en: 'E-commerce — Flagship product launch spots surpassing 100k+ organic views.',
       fr: 'E-commerce — Campagne produit phare ayant dépassé 100 000 vues organiques.',
+      ar: 'التجارة الإلكترونية — حملة إطلاق حققت أكثر من 100 ألف مشاهدة عضوية.',
     },
     order: 2,
   },
   {
     id: 'naza-agency',
     slug: 'naza-agency',
-    name: { en: 'Naza Agency', fr: 'Naza Agency' },
+    name: { en: 'Naza Agency', fr: 'Naza Agency', ar: 'Naza Agency — وكالة نازا' },
     description: {
       en: 'E-commerce — Direct-response agency creative variations with kinetic Arabic captions.',
       fr: 'E-commerce — Créatives d’agence orientées performance avec titrages cinétiques.',
+      ar: 'التجارة الإلكترونية — تصاميم إعلانية إبداعية لوكالة نازا مع نصوص عربية حركية.',
     },
     order: 3,
   },
   {
     id: 'ajial-residences',
     slug: 'ajial-residences',
-    name: { en: 'Ajial Résidences', fr: 'Ajial Résidences' },
+    name: { en: 'Ajial Résidences', fr: 'Ajial Résidences', ar: 'Ajial Résidences — إقامات أجيال' },
     description: {
       en: 'E-commerce & Real Estate — Vertical architectural campaign stories and lifestyle showcases.',
       fr: 'E-commerce & Immobilier — Stories verticales architecturales et campagnes promotionnelles.',
+      ar: 'العقارات والترويج — فيديوهات معمارية عمودية واستعراضات سكنية عصرية.',
     },
     order: 4,
   },
@@ -269,70 +313,77 @@ const FOLDERS = [
   {
     id: 'dr-zyad-laftimi',
     slug: 'dr-zyad-laftimi',
-    name: { en: 'Dr. Zyad Laftimi', fr: 'Dr. Zyad Laftimi' },
+    name: { en: 'Dr. Zyad Laftimi', fr: 'Dr. Zyad Laftimi', ar: 'د. زياد لفطيمي — طب العيون' },
     description: {
       en: 'Educational — Ophthalmology and eye-care awareness series crafted for clinic patient trust.',
       fr: 'Éducatif — Série de capsules médicales en ophtalmologie pour sensibiliser les patients.',
+      ar: 'تعليمي طبي — سلسلة كبسولات توعوية في طب العيون لتعزيز ثقة المرضى.',
     },
     order: 5,
   },
   {
     id: 'laalaj-series',
     slug: 'laalaj-series',
-    name: { en: 'Laalaj (Series)', fr: 'Laalaj (Série)' },
+    name: { en: 'Laalaj (Series)', fr: 'Laalaj (Série)', ar: 'Laalaj — سلسلة لعلاج' },
     description: {
       en: 'Educational — Studio talking-head creator education series built for mobile retention.',
       fr: 'Éducatif — Série studio face caméra conçue pour la rétention sociale.',
+      ar: 'تعليمي — سلسلة حلقات استوديو بإيقاع مدروس للاحتفاظ بالمشاهدين.',
     },
     order: 6,
   },
   {
     id: 'dr-taymya',
     slug: 'dr-taymya',
-    name: { en: 'Dr. Taymya', fr: 'Dr. Taymya' },
+    name: { en: 'Dr. Taymya', fr: 'Dr. Taymya', ar: 'د. تيمية — كبسولات صحية' },
     description: {
       en: 'Educational — Approachable healthcare insights translated into brisk social explainers.',
       fr: 'Éducatif — Conseils santé vulgarisés en formats courts clairs et dynamiques.',
+      ar: 'تعليمي طبي — إرشادات صحية مبسطة في مقاطع قصيرة واضحة الإيقاع.',
     },
     order: 7,
   },
   {
     id: 'allo-rahik-podcast',
     slug: 'allo-rahik-podcast',
-    name: { en: 'Allo Rahik & Podcast', fr: 'Allo Rahik & Podcast' },
+    name: { en: 'Allo Rahik & Podcast', fr: 'Allo Rahik & Podcast', ar: 'ألو رحيق وبودكاست الاستوديو' },
     description: {
       en: 'Educational — Conversational call-in episodes and studio podcast highlights.',
       fr: 'Éducatif — Extraits de podcast studio et épisodes conversationnels.',
+      ar: 'تعليمي وحواري — مقتطفات بودكاست الاستوديو وحلقات تفاعلية متكاملة.',
     },
     order: 8,
   },
   {
     id: 'les-recettes-rahik',
     slug: 'les-recettes-rahik',
-    name: { en: 'Les Recettes Rahik', fr: 'Les Recettes Rahik' },
+    name: { en: 'Les Recettes Rahik', fr: 'Les Recettes Rahik', ar: 'وصفات رحيق — Les Recettes' },
     description: {
       en: 'Educational — Instructional recipe episodes with warm color grading and tactile sound.',
       fr: 'Éducatif — Épisodes recettes guidés avec étalonnage chaleureux et mixage soigné.',
+      ar: 'تعليمي — حلقات وصفات تطبيقية بمعالجة لونية دافئة وهندسة صوتية متقنة.',
     },
     order: 9,
   },
   {
     id: 'mama-rahik-jeux-de-role',
     slug: 'mama-rahik-jeux-de-role',
-    name: { en: 'Mama Rahik — Jeux de Rôle', fr: 'Mama Rahik — Jeux de Rôle' },
+    name: { en: 'Mama Rahik — Jeux de Rôle', fr: 'Mama Rahik — Jeux de Rôle', ar: 'Mama Rahik — مشاهد تمثيلية' },
     description: {
       en: 'Educational — Comedic roleplay scenarios illustrating everyday audience lessons.',
       fr: 'Éducatif — Mises en scène interactives et sketches pédagogiques rythmés.',
+      ar: 'تعليمي تفاعلي — مواقف تمثيلية سريعة الإيقاع توصل النصائح بأسلوب مشوق.',
     },
     order: 10,
   },
   {
     id: 'voyage-abdelouahed',
     slug: 'voyage-abdelouahed',
-    name: { en: 'Voyage Abdelouahed', fr: 'Voyage Abdelouahed' },
+    name: { en: 'Voyage Abdelouahed', fr: 'Voyage Abdelouahed', ar: 'Voyage Abdelouahed — رحلات وثقافة' },
     description: {
       en: 'Educational — Cultural & travel storytelling enhanced with visual AI and narrative pacing.',
       fr: 'Éducatif — Récits de voyage et culture enrichis visuellement.',
+      ar: 'تعليمي — قصص سفر وثقافة معززة بالمؤثرات البصرية والذكاء الاصطناعي.',
     },
     order: 11,
   },
@@ -340,20 +391,22 @@ const FOLDERS = [
   {
     id: 'lionsgeek-broadcast',
     slug: 'lionsgeek-broadcast',
-    name: { en: 'LionsGeek — Broadcast & Documentary', fr: 'LionsGeek — Journal TV & Documentaire' },
+    name: { en: 'LionsGeek — Broadcast & Documentary', fr: 'LionsGeek — Journal TV & Documentaire', ar: 'LionsGeek — نشرات وتقارير وثائقية 16:9' },
     description: {
       en: 'Long (16:9) — Widescreen broadcast news segments, studio duplexes, and documentary editing.',
       fr: 'Long (16:9) — Sujets TV grand format 16:9, duplex studio et documentaires LionsGeek.',
+      ar: 'فيديوهات طويلة 16:9 — تقارير إخبارية، ربط استوديو مباشر، وأفلام وثائقية.',
     },
     order: 12,
   },
   {
     id: 'widescreen-showcases',
     slug: 'widescreen-showcases',
-    name: { en: 'Commercial & UI Widescreen (16:9)', fr: 'Campagnes & UI Grand Format (16:9)' },
+    name: { en: 'Commercial & UI Widescreen (16:9)', fr: 'Campagnes & UI Grand Format (16:9)', ar: 'إعلانات وعروض واجهات عريضة 16:9' },
     description: {
       en: 'Long (16:9) — Horizon-wide commercial spots and 3D interactive UI showcases.',
       fr: 'Long (16:9) — Films publicitaires grand format et présentations Motion UI 16:9.',
+      ar: 'فيديوهات طويلة 16:9 — إعلانات تجارية عريضة وعروض motion UI ثلاثية الأبعاد.',
     },
     order: 13,
   },
@@ -362,10 +415,11 @@ const FOLDERS = [
   {
     id: 'mindset-podcast',
     slug: 'mindset-podcast',
-    name: { en: 'Mindset Podcast Clips', fr: 'Clips Podcast Mindset' },
+    name: { en: 'Mindset Podcast Clips', fr: 'Clips Podcast Mindset', ar: 'مقتطفات بودكاست التطوير الذاتي' },
     description: {
       en: 'Educational — Long-form podcast moments distilled into high-impact vertical shorts.',
       fr: 'Éducatif — Moments clés de podcast structurés pour l’impact vertical.',
+      ar: 'تعليمي — أبرز لحظات البودكاست المحولة إلى مقاطع عمودية عالية التأثير.',
     },
     order: 14,
   },
@@ -374,20 +428,22 @@ const FOLDERS = [
   {
     id: 'laalaj-motion-ae',
     slug: 'laalaj-motion-ae',
-    name: { en: 'Laalaj — Motion & AE', fr: 'Laalaj — Motion & After Effects' },
+    name: { en: 'Laalaj — Motion & AE', fr: 'Laalaj — Motion & After Effects', ar: 'Laalaj — موشن وتأثيرات After Effects' },
     description: {
       en: 'Motion Graphics — After Effects kinetic callouts, compositing accents, and speed-ramped edits.',
       fr: 'Motion Design — Habillages cinétiques et effets visuels sur After Effects.',
+      ar: 'موشن جرافيك — إضافات بصرية وتأثيرات حركة متقنة عبر After Effects.',
     },
     order: 15,
   },
   {
     id: 'after-effects-explainers',
     slug: 'after-effects-explainers',
-    name: { en: 'After Effects & UI Explainers', fr: 'Explainers After Effects & UI' },
+    name: { en: 'After Effects & UI Explainers', fr: 'Explainers After Effects & UI', ar: 'شروحات تقنية وتحريك شخصيات After Effects' },
     description: {
       en: 'Motion Graphics — Vertical vector character animation, coding visuals, and technical explainers.',
       fr: 'Motion Design — Animation vectorielle verticale, séquences code et explainers techniques.',
+      ar: 'موشن جرافيك — تحريك شخصيات متجهة، رسوم تقنية، وفيديوهات شرح تفاعلية.',
     },
     order: 16,
   },
@@ -396,10 +452,11 @@ const FOLDERS = [
   {
     id: 'shorts',
     slug: 'shorts',
-    name: { en: 'Shorts', fr: 'Shorts (Projets Indépendants)' },
+    name: { en: 'Shorts', fr: 'Shorts (Projets Indépendants)', ar: 'شورتس — مشاريع فردية مستقلة' },
     description: {
       en: 'Standalone 9:16 one-off vertical cuts across commercial promos, clinic capsules, VFX reels, and creator edits.',
       fr: 'Projets indépendants 9:16 à vidéo unique : promos, santé, VFX et formats courts créateurs.',
+      ar: 'مقاطع 9:16 فردية مستقلة تشمل الإعلانات السريعة، الطب، المؤثرات البصرية، ومحتوى المبدعين.',
     },
     order: 17,
   },
@@ -1721,15 +1778,128 @@ for (const p of combinedProjects.filter((x) => x.published)) {
   }
 }
 
+const localizedSettings = {
+  ...baseStore.settings,
+  editorTitle: {
+    ...baseStore.settings.editorTitle,
+    ar: 'مونتير فيديو إبداعي ومصمم موشن جرافيك',
+  },
+  bioSummary: {
+    ...baseStore.settings.bioSummary,
+    ar: 'مونتير فيديو بخبرة مهنية تمتد لسنتين في صياغة أعمال ديناميكية موجّهة للنتائج لصالح العلامات التجارية والوكالات وصنّاع المحتوى. متخصص في الفيديوهات العمودية عالية الاستبقاء (Reels وTikTok) والسرد البصري الطويل، مع إتقان تام لبرامج Premiere Pro وAfter Effects والالتزام الصارم بالمواعيد وجودة التنفيذ.',
+  },
+  whatsappStarterMessage: {
+    ...baseStore.settings.whatsappStarterMessage,
+    ar: 'مرحباً حسام، أود مناقشة مشروع مونتاج فيديو معك.',
+  },
+};
+
+const localizedExperiences = (baseStore.experiences || []).map((exp) => {
+  const arMap = {
+    'exp-1': {
+      titleAr: 'مونتير فيديو مستقل للتجارة الإلكترونية والإعلانات',
+      respAr: [
+        'إنتاج إعلانات بيع مباشر لمتاجر إلكترونية ووكالات شريكة مثل TUCOSO وNaza Agency.',
+        'مونتاج فيديوهات إطلاق منتجات من بينها حملة MAMA RAHIK التي تجاوزت 100 ألف مشاهدة عضوية.',
+        'إعداد فيديوهات طبية توعوية وترويجية لعيادات وأطباء العيون.',
+      ],
+      achAr: 'حققت حملة MAMA RAHIK أكثر من 100,000 مشاهدة عضوية.',
+    },
+    'exp-2': {
+      titleAr: 'مصوّر ومونتير فيديو',
+      respAr: [
+        'تصوير ميداني احترافي وضبط الكادر والإضاءة في مشاريع متنوعة.',
+        'تطوير مهارات After Effects وإنجاز تصاميم موشن جرافيك متقدمة.',
+        'مونتاج الفيديوهات الترويجية ومحتوى منصات التواصل الاجتماعي للعملاء.',
+      ],
+    },
+    'exp-3': {
+      titleAr: 'مونتير فيديو ومصمم موشن جرافيك',
+      respAr: [
+        'صناعة فيديوهات حديثة وسريعة الإيقاع لقطاع العقارات والشركات مثل SidePark وإقامات أجيال.',
+        'إنجاز إعلانات وفيديوهات مؤسسية لعلامات كبرى مثل التجاري وفا بنك ونادي المسيرين CDD.',
+        'إدارة كاملة للمونتاج ومحتوى UGC لمنصات الصوت والإعلام مثل CastingVoixOFF وSawtia.',
+      ],
+    },
+    'exp-4': {
+      titleAr: 'مونتير فيديو',
+      respAr: [
+        'مونتاج مقاطع ريلز ترويجية ديناميكية ومحتوى تفاعلي لعملاء الوكالة.',
+      ],
+    },
+  };
+  const extra = arMap[exp.id];
+  if (!extra) return exp;
+  return {
+    ...exp,
+    title: { ...exp.title, ar: extra.titleAr },
+    responsibilities: { ...exp.responsibilities, ar: extra.respAr },
+    ...(exp.verifiedAchievement && extra.achAr
+      ? { verifiedAchievement: { ...exp.verifiedAchievement, ar: extra.achAr } }
+      : {}),
+  };
+});
+
+const localizedEducation = (baseStore.education || []).map((edu) => {
+  if (edu.id === 'edu-1') {
+    return {
+      ...edu,
+      program: { ...edu.program, ar: 'تكوين صناعة المحتوى والإنتاج الإعلامي' },
+      focusAreas: {
+        ...edu.focusAreas,
+        ar: ['التسويق الرقمي', 'العلامة الشخصية', 'إدارة المجتمعات', 'التصميم الجرافيكي', 'الإنتاج السمعي البصري'],
+      },
+    };
+  }
+  if (edu.id === 'edu-2') {
+    return {
+      ...edu,
+      program: { ...edu.program, ar: 'الإجازة في التجارة الدولية' },
+      focusAreas: {
+        ...edu.focusAreas,
+        ar: ['استراتيجيات التجارة الدولية', 'التسويق والتواصل التجاري', 'التحليل الاقتصادي وإدارة المشاريع'],
+      },
+    };
+  }
+  return edu;
+});
+
+const localizedSkills = (baseStore.skills || []).map((sg) => {
+  const arTitles = {
+    'skill-group-video': 'المونتاج والموشن جرافيك',
+    'skill-group-digital': 'الأدوات الرقمية والإنتاج',
+    'skill-group-professional': 'نقاط القوة المهنية',
+  };
+  return {
+    ...sg,
+    title: { ...sg.title, ar: arTitles[sg.id] || sg.title.en },
+  };
+});
+
+const localizedLanguages = (baseStore.languages || []).map((l) => {
+  const map = {
+    'lang-ar': { name: 'العربية', level: 'اللغة الأم' },
+    'lang-en': { name: 'الإنجليزية', level: 'B2 — إتقان مهني عملي' },
+    'lang-fr': { name: 'الفرنسية', level: 'A2 — مستوى أساسي للتواصل' },
+  };
+  const arL = map[l.id];
+  if (!arL) return l;
+  return {
+    ...l,
+    name: { ...l.name, ar: arL.name },
+    level: { ...l.level, ar: arL.level },
+  };
+});
+
 const finalPayload = {
-  settings: baseStore.settings,
+  settings: localizedSettings,
   categories: CATEGORIES,
   folders: FOLDERS,
   services: SERVICES,
-  experiences: baseStore.experiences,
-  education: baseStore.education,
-  skills: baseStore.skills,
-  languages: baseStore.languages,
+  experiences: localizedExperiences,
+  education: localizedEducation,
+  skills: localizedSkills,
+  languages: localizedLanguages,
   projects: combinedProjects,
 };
 

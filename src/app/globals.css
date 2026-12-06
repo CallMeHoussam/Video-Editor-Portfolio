@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-syne), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-syne), var(--font-arabic), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-arabic), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 @layer base {
@@ -103,7 +103,16 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: var(--font-syne), var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-syne), var(--font-arabic), var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html[dir="rtl"] body,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] .font-display {
+    font-family: var(--font-arabic), var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: normal;
   }
 
   a {

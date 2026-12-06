@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Locale, Project, Folder, Category } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
+import { getLocalizedText, pickByLocale } from '@/lib/translations-helpers';
 import { VideoThumbnail } from './VideoThumbnail';
 import { VideoPlayer } from './VideoPlayer';
 import { ProjectCard } from './ProjectCard';
@@ -61,7 +62,6 @@ export function PortfolioSection({
   const [activeTheaterProject, setActiveTheaterProject] = useState<Project | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  // Close lightbox on Escape & lock background scroll
   useEffect(() => {
     if (!activeTheaterProject) return;
     const prevOverflow = document.body.style.overflow;
@@ -77,11 +77,11 @@ export function PortfolioSection({
     };
   }, [activeTheaterProject]);
 
-  // Organize folders and match every published project cleanly by pillar
+  // Organize folders and curate balanced 8 vertical (2x4) + 2 widescreen (1x2) flagship items in "All"
   const { folderEntries, folderNameMap, allLongProjects, allShortsProjects, flagshipHighlights } =
     useMemo(() => {
       const fMap = new Map<string, string>();
-      folders.forEach((f) => fMap.set(f.id, f.name[locale] || f.name.en));
+      folders.forEach((f) => fMap.set(f.id, getLocalizedText(f.name, locale)));
 
       const entries: FolderEntry[] = [];
       for (const folder of folders) {
@@ -104,32 +104,32 @@ export function PortfolioSection({
         });
       }
 
-      // Widescreen 16:9 showcase strictly for Long tab
       const longItems = projects
         .filter((p) => inferProjectPillar(p) === 'long')
         .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
 
-      // Standalone 9:16 one-offs strictly for Shorts tab
       const shortsItems = projects
         .filter((p) => inferProjectPillar(p) === 'shorts')
         .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order);
 
-      // Executive "All" Curated Highlights: 1 flagship Best One per major series/pillar (8 max: 6 portrait + 2 widescreen)
+      // Executive "All" Curated Highlights: strictly 8 portrait 9:16 (2 balanced rows of 4) + 2 landscape 16:9 (1 row of 2).
+      // Lead card #1 (`drive-tucoso-7`) is distinct from Hero's default lead (`project-1` MAMA RAHIK).
       const portraitPool: Project[] = [];
       const landscapePool: Project[] = [];
 
-      const byPillar: Record<Exclude<CategoryTabId, 'all'>, Project[]> = {
-        'e-commerce': entries.filter((e) => e.pillar === 'e-commerce').map((e) => e.bestOne),
+      const byPillar: Record<'e-commerce' | 'educational' | 'motion-graphics' | 'shorts', Project[]> = {
+        'e-commerce': entries
+          .filter((e) => e.pillar === 'e-commerce')
+          .map((e) => e.bestOne)
+          .sort((a, b) => (a.id === 'drive-tucoso-7' ? -1 : b.id === 'drive-tucoso-7' ? 1 : a.order - b.order)),
         educational: entries.filter((e) => e.pillar === 'educational').map((e) => e.bestOne),
         'motion-graphics': entries.filter((e) => e.pillar === 'motion-graphics').map((e) => e.bestOne),
         shorts: shortsItems.filter((p) => p.featured).length > 0
-          ? shortsItems.filter((p) => p.featured)
-          : shortsItems.slice(0, 1),
-        long: longItems,
+          ? [...shortsItems.filter((p) => p.featured), ...shortsItems.filter((p) => !p.featured)]
+          : shortsItems,
       };
 
-      // Guarantee each vertical pillar gets a flagship lead first, then fill up to 6 portrait leads
-      const usedHighlightIds = new Set<string>();
+      // Guarantee diverse representation across all 4 vertical pillars to fill 2 crisp rows of 4 (= 8 items)
       const roundOrder: ('e-commerce' | 'educational' | 'motion-graphics' | 'shorts')[] = [
         'e-commerce',
         'educational',
@@ -137,6 +137,8 @@ export function PortfolioSection({
         'shorts',
         'e-commerce',
         'educational',
+        'motion-graphics',
+        'e-commerce',
       ];
       const cursor: Record<string, number> = {
         'e-commerce': 0,
@@ -144,22 +146,46 @@ export function PortfolioSection({
         'motion-graphics': 0,
         shorts: 0,
       };
+      const usedHighlightIds = new Set<string>();
 
+      // Put non-Hero-duplicate leads first (reserve project-1 for late/optional fill only if needed)
       for (const pKey of roundOrder) {
         const list = byPillar[pKey] || [];
         while (cursor[pKey] < list.length) {
           const candidate = list[cursor[pKey]++];
+          if (
+            portraitPool.length === 0 &&
+            candidate.id === 'project-1'
+          ) {
+            continue;
+          }
           if (!usedHighlightIds.has(candidate.id) && candidate.aspectRatio !== '16:9') {
             portraitPool.push(candidate);
             usedHighlightIds.add(candidate.id);
             break;
           }
         }
-        if (portraitPool.length >= 6) break;
+        if (portraitPool.length >= 8) break;
       }
 
-      // Take up to 2 flagship 16:9 widescreen cuts so total All Showcase stays strictly 6-8 highlights
-      for (const longProj of byPillar.long) {
+      // Top up to 8 vertical cards from remaining vertical bestOnes if any pillar ran short
+      if (portraitPool.length < 8) {
+        const fallbackVertical = [
+          ...entries.map((e) => e.bestOne),
+          ...shortsItems,
+          ...projects,
+        ].filter((p) => p.aspectRatio !== '16:9');
+        for (const p of fallbackVertical) {
+          if (portraitPool.length >= 8) break;
+          if (!usedHighlightIds.has(p.id)) {
+            portraitPool.push(p);
+            usedHighlightIds.add(p.id);
+          }
+        }
+      }
+
+      // 2 flagship 16:9 widescreen cuts (LionsGeek Documentary + Murafeqi UI)
+      for (const longProj of longItems) {
         if (!usedHighlightIds.has(longProj.id)) {
           landscapePool.push(longProj);
           usedHighlightIds.add(longProj.id);
@@ -172,18 +198,52 @@ export function PortfolioSection({
         folderNameMap: fMap,
         allLongProjects: longItems,
         allShortsProjects: shortsItems,
-        flagshipHighlights: [...portraitPool, ...landscapePool].slice(0, 8),
+        flagshipHighlights: [...portraitPool.slice(0, 8), ...landscapePool.slice(0, 2)],
       };
     }, [projects, folders, locale]);
 
   // Strictly 6 Top-Level Tabs Only
   const topTabs: { id: CategoryTabId; label: string }[] = [
-    { id: 'all', label: locale === 'fr' ? 'Tout' : 'All' },
-    { id: 'e-commerce', label: 'E-commerce' },
-    { id: 'educational', label: locale === 'fr' ? 'Éducatif' : 'Educational' },
-    { id: 'shorts', label: 'Shorts' },
-    { id: 'long', label: 'Long' },
-    { id: 'motion-graphics', label: locale === 'fr' ? 'Motion Design' : 'Motion Graphics' },
+    {
+      id: 'all',
+      label: pickByLocale(locale, { en: 'All', fr: 'Tout', ar: 'الكل' }),
+    },
+    {
+      id: 'e-commerce',
+      label: pickByLocale(locale, {
+        en: 'E-commerce',
+        fr: 'E-commerce',
+        ar: 'التجارة الإلكترونية',
+      }),
+    },
+    {
+      id: 'educational',
+      label: pickByLocale(locale, {
+        en: 'Educational',
+        fr: 'Éducatif',
+        ar: 'تعليمي',
+      }),
+    },
+    {
+      id: 'shorts',
+      label: pickByLocale(locale, { en: 'Shorts', fr: 'Shorts', ar: 'شورتس' }),
+    },
+    {
+      id: 'long',
+      label: pickByLocale(locale, {
+        en: 'Long',
+        fr: 'Long',
+        ar: 'فيديوهات طويلة',
+      }),
+    },
+    {
+      id: 'motion-graphics',
+      label: pickByLocale(locale, {
+        en: 'Motion Graphics',
+        fr: 'Motion Design',
+        ar: 'موشن جرافيك',
+      }),
+    },
   ];
 
   const handleSelectTab = (tabId: CategoryTabId) => {
@@ -221,7 +281,6 @@ export function PortfolioSection({
     </div>
   );
 
-  // Selected client folder within E-commerce / Educational / Motion Graphics
   const activeTabFolders =
     activeTab === 'e-commerce' || activeTab === 'educational' || activeTab === 'motion-graphics'
       ? getFoldersForPillar(activeTab)
@@ -239,7 +298,11 @@ export function PortfolioSection({
         <Reveal>
           <div className="mb-8 sm:mb-10">
             <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2">
-              {locale === 'fr' ? 'Portfolio' : 'Index · Selected Archive'}
+              {pickByLocale(locale, {
+                en: 'Index · Selected Archive',
+                fr: 'Portfolio · Archives Choisies',
+                ar: 'أرشيف الأعمال المختارة',
+              })}
             </p>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
@@ -252,7 +315,11 @@ export function PortfolioSection({
               </div>
               <span className="text-xs font-mono text-[var(--text-muted)] tabular-nums shrink-0">
                 {projects.length}{' '}
-                {locale === 'fr' ? 'réalisations publiées' : 'published films'}
+                {pickByLocale(locale, {
+                  en: 'published films',
+                  fr: 'réalisations publiées',
+                  ar: 'عملاً منشوراً',
+                })}
               </span>
             </div>
           </div>
@@ -261,7 +328,11 @@ export function PortfolioSection({
           <div className="w-full overflow-x-auto no-scrollbar mb-6">
             <div
               role="tablist"
-              aria-label={locale === 'fr' ? 'Catégories du portfolio' : 'Portfolio categories'}
+              aria-label={pickByLocale(locale, {
+                en: 'Portfolio categories',
+                fr: 'Catégories du portfolio',
+                ar: 'تصنيفات الأعمال',
+              })}
               className="inline-flex flex-nowrap items-center gap-1.5 min-w-max p-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] backdrop-blur-md"
             >
               {topTabs.map((tab) => {
@@ -305,9 +376,11 @@ export function PortfolioSection({
                     }`}
                   >
                     <span>
-                      {locale === 'fr'
-                        ? `Toutes les séries (${activeTabFolders.length})`
-                        : `All Series (${activeTabFolders.length})`}
+                      {pickByLocale(locale, {
+                        en: `All Series (${activeTabFolders.length})`,
+                        fr: `Toutes les séries (${activeTabFolders.length})`,
+                        ar: `جميع السلاسل (${activeTabFolders.length})`,
+                      })}
                     </span>
                   </button>
 
@@ -329,7 +402,7 @@ export function PortfolioSection({
                             : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)]'
                         }`}
                       >
-                        <span>{folder.name[locale] || folder.name.en}</span>
+                        <span>{getLocalizedText(folder.name, locale)}</span>
                         <span className="font-mono text-[11px] opacity-65 tabular-nums">
                           {count}
                         </span>
@@ -353,21 +426,22 @@ export function PortfolioSection({
           </div>
         ) : activeTab === 'all' ? (
           /* ============================================== */
-          /* TAB 1: CURATED FLAGSHIP "ALL" (6-8 CUTS MAX)   */
+          /* TAB 1: CURATED FLAGSHIP "ALL" (8 PORTRAIT + 2 WIDESCREEN) */
           /* ============================================== */
           <div className="flex flex-col gap-12 pt-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
               <span>
-                {locale === 'fr'
-                  ? `Sélection exécutive — ${flagshipHighlights.length} réalisations représentatives couvrant chaque format.`
-                  : `Executive highlight reel — ${flagshipHighlights.length} flagship cuts representing every category.`}
+                {pickByLocale(locale, {
+                  en: `Executive highlight reel — 8 vertical & 2 widescreen flagship cuts across every discipline.`,
+                  fr: `Sélection exécutive — 8 formats verticaux et 2 films grand format couvrant chaque spécialité.`,
+                  ar: `مختارات تنفيذية — 8 أعمال عمودية بارزة وفيلمان بالشاشة العريضة تغطي كافة التخصصات.`,
+                })}
               </span>
-              <span className="font-mono text-[11px] text-[var(--accent)]">
-                9:16 Vertical &amp; 16:9 Widescreen
+              <span dir="ltr" className="font-mono text-[11px] text-[var(--accent)]">
+                8× 9:16 + 2× 16:9
               </span>
             </div>
 
-            {/* Vertical 9:16 Flagship Highlights */}
             {flagshipHighlights.some((p) => p.aspectRatio !== '16:9') && (
               <div>
                 {renderVerticalGrid(
@@ -376,22 +450,29 @@ export function PortfolioSection({
               </div>
             )}
 
-            {/* Widescreen 16:9 Flagship Highlights */}
             {flagshipHighlights.some((p) => p.aspectRatio === '16:9') && (
               <div className="pt-8 border-t border-[var(--border-subtle)]">
                 <div className="flex items-center justify-between mb-6">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    {locale === 'fr'
-                      ? 'Grand Format 16:9 (Documentaire & UI)'
-                      : 'Widescreen 16:9 Highlights'}
+                    {pickByLocale(locale, {
+                      en: 'Widescreen 16:9 Highlights',
+                      fr: 'Grand Format 16:9 (Documentaire & UI)',
+                      ar: 'أبرز الإنتاجات بالشاشة العريضة 16:9',
+                    })}
                   </p>
                   <button
                     type="button"
                     onClick={() => handleSelectTab('long')}
                     className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
                   >
-                    <span>{locale === 'fr' ? 'Voir tous les formats Long' : 'Explore Long'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>
+                      {pickByLocale(locale, {
+                        en: 'Explore Long',
+                        fr: 'Voir les formats Long',
+                        ar: 'استكشف الفيديوهات الطويلة',
+                      })}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </button>
                 </div>
                 {renderWidescreenGrid(
@@ -406,9 +487,11 @@ export function PortfolioSection({
           /* ============================================== */
           <div className="pt-2">
             <p className="text-xs text-[var(--text-muted)] mb-8">
-              {locale === 'fr'
-                ? 'Toutes les réalisations grand format 16:9 : documentaires, journaux télévisés LionsGeek et présentations cinématiques.'
-                : 'Dedicated 16:9 widescreen showcase: documentary editing, LionsGeek broadcast news segments, and commercial UI films.'}
+              {pickByLocale(locale, {
+                en: 'Dedicated 16:9 widescreen showcase: documentary editing, LionsGeek broadcast news segments, and commercial UI films.',
+                fr: 'Toutes les réalisations grand format 16:9 : documentaires, journaux télévisés LionsGeek et présentations cinématiques.',
+                ar: 'معرض مخصص لأعمال الشاشة العريضة 16:9: أفلام وثائقية، نشرات وتقارير تلفزيونية، وعروض واجهات سينمائية.',
+              })}
             </p>
             {renderWidescreenGrid(allLongProjects)}
           </div>
@@ -418,9 +501,11 @@ export function PortfolioSection({
           /* ============================================== */
           <div className="pt-2">
             <p className="text-xs text-[var(--text-muted)] mb-8">
-              {locale === 'fr'
-                ? 'Vidéos verticales 9:16 autonomes (hors séries clients récurrentes).'
-                : 'Standalone one-off 9:16 vertical cuts crafted outside multi-video client series.'}
+              {pickByLocale(locale, {
+                en: 'Standalone one-off 9:16 vertical cuts crafted outside multi-video client series.',
+                fr: 'Vidéos verticales 9:16 autonomes (hors séries clients récurrentes).',
+                ar: 'مقاطع عمودية مستقلة 9:16 أُنتجت كمشاريع فردية خارج سلاسل العملاء المتكررة.',
+              })}
             </p>
             {renderVerticalGrid(allShortsProjects)}
           </div>
@@ -438,19 +523,22 @@ export function PortfolioSection({
                   }
                   className="min-h-[42px] px-3.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{locale === 'fr' ? 'Toutes les séries' : 'All Series'}</span>
+                  <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                  <span>
+                    {pickByLocale(locale, {
+                      en: 'All Series',
+                      fr: 'Toutes les séries',
+                      ar: 'جميع السلاسل',
+                    })}
+                  </span>
                 </button>
                 <div>
                   <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-                    {focusedFolderEntry.folder.name[locale] ||
-                      focusedFolderEntry.folder.name.en}
+                    {getLocalizedText(focusedFolderEntry.folder.name, locale)}
                   </h3>
-                  {(focusedFolderEntry.folder.description?.[locale] ||
-                    focusedFolderEntry.folder.description?.en) && (
+                  {focusedFolderEntry.folder.description && (
                     <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                      {focusedFolderEntry.folder.description[locale] ||
-                        focusedFolderEntry.folder.description.en}
+                      {getLocalizedText(focusedFolderEntry.folder.description, locale)}
                     </p>
                   )}
                 </div>
@@ -460,18 +548,23 @@ export function PortfolioSection({
                 href={`/${locale}/folder/${focusedFolderEntry.folder.slug}`}
                 className="min-h-[40px] px-4 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5 transition-colors"
               >
-                <span>{locale === 'fr' ? 'Page du dossier' : 'Open Folder Page'}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>
+                  {pickByLocale(locale, {
+                    en: 'Open Folder Page',
+                    fr: 'Page du dossier',
+                    ar: 'فتح صفحة المجلد',
+                  })}
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
               </Link>
             </div>
 
             {/* Folder Spotlight ("Best One") */}
             {(() => {
               const { bestOne, folder } = focusedFolderEntry;
-              const bestTitle = bestOne.title[locale] || bestOne.title.en;
-              const bestSummary =
-                bestOne.shortDescription?.[locale] || bestOne.shortDescription?.en;
-              const folderLabel = folder.name[locale] || folder.name.en;
+              const bestTitle = getLocalizedText(bestOne.title, locale);
+              const bestSummary = getLocalizedText(bestOne.shortDescription, locale);
+              const folderLabel = getLocalizedText(folder.name, locale);
 
               return (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 sm:p-7">
@@ -524,21 +617,23 @@ export function PortfolioSection({
                     <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 py-4 border-t border-b border-[var(--border-subtle)] text-xs mb-6">
                       <div>
                         <dt className="text-[var(--text-muted)] mb-0.5">
-                          {locale === 'fr' ? 'Rôle' : 'Role'}
+                          {pickByLocale(locale, { en: 'Role', fr: 'Rôle', ar: 'الدور' })}
                         </dt>
                         <dd className="text-[var(--text-primary)] font-medium truncate">
-                          {bestOne.role[locale] || bestOne.role.en}
+                          {getLocalizedText(bestOne.role, locale)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[var(--text-muted)] mb-0.5">Format</dt>
-                        <dd className="text-[var(--text-primary)] font-medium">
+                        <dt className="text-[var(--text-muted)] mb-0.5">
+                          {pickByLocale(locale, { en: 'Format', fr: 'Format', ar: 'المقاس' })}
+                        </dt>
+                        <dd dir="ltr" className="text-[var(--text-primary)] font-medium text-start">
                           {bestOne.aspectRatio || '9:16'}
                         </dd>
                       </div>
                       <div>
                         <dt className="text-[var(--text-muted)] mb-0.5">
-                          {locale === 'fr' ? 'Année' : 'Year'}
+                          {pickByLocale(locale, { en: 'Year', fr: 'Année', ar: 'السنة' })}
                         </dt>
                         <dd className="text-[var(--text-primary)] font-medium tabular-nums">
                           {bestOne.year}
@@ -553,7 +648,13 @@ export function PortfolioSection({
                         className="min-h-[44px] px-5 py-2.5 rounded-full bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover-bg)] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>{locale === 'fr' ? 'Lire la vidéo' : 'Watch Film'}</span>
+                        <span>
+                          {pickByLocale(locale, {
+                            en: 'Watch Film',
+                            fr: 'Lire la vidéo',
+                            ar: 'مشاهدة الفيديو',
+                          })}
+                        </span>
                       </button>
 
                       <Link
@@ -561,7 +662,7 @@ export function PortfolioSection({
                         className="min-h-[44px] px-4 py-2.5 rounded-full border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5 transition-colors"
                       >
                         <span>{t.viewProject}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                       </Link>
                     </div>
                   </div>
@@ -573,14 +674,15 @@ export function PortfolioSection({
             {focusedFolderEntry.remaining.length > 0 && (
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--text-muted)] mb-5">
-                  {locale === 'fr'
-                    ? `Autres vidéos de la série (${focusedFolderEntry.remaining.length})`
-                    : `Remaining cuts in this series (${focusedFolderEntry.remaining.length})`}
+                  {pickByLocale(locale, {
+                    en: `Remaining cuts in this series (${focusedFolderEntry.remaining.length})`,
+                    fr: `Autres vidéos de la série (${focusedFolderEntry.remaining.length})`,
+                    ar: `بقية الفيديوهات في هذه السلسلة (${focusedFolderEntry.remaining.length})`,
+                  })}
                 </h4>
                 {renderVerticalGrid(
                   focusedFolderEntry.remaining,
-                  focusedFolderEntry.folder.name[locale] ||
-                    focusedFolderEntry.folder.name.en
+                  getLocalizedText(focusedFolderEntry.folder.name, locale)
                 )}
               </div>
             )}
@@ -591,9 +693,9 @@ export function PortfolioSection({
           /* ============================================== */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {activeTabFolders.map(({ folder, bestOne, count }, idx) => {
-              const folderName = folder.name[locale] || folder.name.en;
-              const folderDesc = folder.description?.[locale] || folder.description?.en;
-              const bestTitle = bestOne.title[locale] || bestOne.title.en;
+              const folderName = getLocalizedText(folder.name, locale);
+              const folderDesc = getLocalizedText(folder.description, locale);
+              const bestTitle = getLocalizedText(bestOne.title, locale);
 
               return (
                 <article
@@ -602,12 +704,11 @@ export function PortfolioSection({
                   onMouseLeave={() => setHoveredId(null)}
                   className="group flex flex-col rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-elevated)] transition-all duration-300 p-3"
                 >
-                  {/* Best One Lead Preview */}
                   <button
                     type="button"
                     onClick={() => setActiveTheaterProject(bestOne)}
                     aria-label={`Play ${bestTitle}`}
-                    className="relative block w-full aspect-[9/16] overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[#09090B] cursor-pointer text-left"
+                    className="relative block w-full aspect-[9/16] overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[#09090B] cursor-pointer text-start"
                   >
                     <VideoThumbnail
                       thumbnailUrl={bestOne.thumbnail}
@@ -619,13 +720,16 @@ export function PortfolioSection({
                     />
                   </button>
 
-                  {/* Folder Identity & Series Action */}
                   <div className="pt-3.5 px-1 pb-1 flex flex-col flex-1 justify-between gap-3">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                           {String(idx + 1).padStart(2, '0')} · {count}{' '}
-                          {locale === 'fr' ? (count > 1 ? 'vidéos' : 'vidéo') : count > 1 ? 'cuts' : 'cut'}
+                          {pickByLocale(locale, {
+                            en: count > 1 ? 'cuts' : 'cut',
+                            fr: count > 1 ? 'vidéos' : 'vidéo',
+                            ar: count > 1 ? 'مقاطع' : 'مقطع',
+                          })}
                         </span>
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.1em] border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] text-[var(--accent)]">
                           Best One Lead
@@ -656,7 +760,11 @@ export function PortfolioSection({
                       >
                         <FolderOpen className="w-3.5 h-3.5" />
                         <span>
-                          {locale === 'fr' ? `Ouvrir la série (${count})` : `Explore Series (${count})`}
+                          {pickByLocale(locale, {
+                            en: `Explore Series (${count})`,
+                            fr: `Ouvrir la série (${count})`,
+                            ar: `استعراض السلسلة (${count})`,
+                          })}
                         </span>
                       </button>
                     </div>
@@ -674,7 +782,7 @@ export function PortfolioSection({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#09090B]/92 backdrop-blur-md animate-fade-in"
           role="dialog"
           aria-modal="true"
-          aria-label={activeTheaterProject.title[locale] || activeTheaterProject.title.en}
+          aria-label={getLocalizedText(activeTheaterProject.title, locale)}
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveTheaterProject(null);
           }}
@@ -687,7 +795,7 @@ export function PortfolioSection({
                   {activeTheaterProject.year}
                 </p>
                 <h3 className="font-display text-base sm:text-lg font-medium truncate">
-                  {activeTheaterProject.title[locale] || activeTheaterProject.title.en}
+                  {getLocalizedText(activeTheaterProject.title, locale)}
                 </h3>
               </div>
 
@@ -698,7 +806,7 @@ export function PortfolioSection({
                   className="hidden sm:inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md text-xs text-[#F4F4F5] hover:bg-white/10 transition-colors"
                 >
                   <span>{t.viewProject}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Link>
                 <button
                   type="button"
@@ -716,7 +824,7 @@ export function PortfolioSection({
               url={activeTheaterProject.videoUrl}
               poster={activeTheaterProject.thumbnail}
               aspectRatio={activeTheaterProject.aspectRatio}
-              title={activeTheaterProject.title[locale] || activeTheaterProject.title.en}
+              title={getLocalizedText(activeTheaterProject.title, locale)}
               r2Key={activeTheaterProject.r2Key}
               bunnyLibraryId={activeTheaterProject.bunnyLibraryId}
               bunnyVideoId={activeTheaterProject.bunnyVideoId}

@@ -144,22 +144,24 @@ export const translations: Record<Locale, TranslationDictionary> = {
       themeToggle: "Toggle Theme",
       languageToggle: "Switch Language",
       menuOpen: "Open Navigation Menu",
-      menuClose: "Close Navigation Menu"
+      menuClose: "Close Navigation Menu",
     },
     hero: {
       headline: "Cut for rhythm, pace, and attention.",
-      subheadline: "Performance video editing and motion design — high-converting ads, authority reels, and widescreen films.",
+      subheadline:
+        "Performance video editing and motion design — high-converting ads, authority reels, and widescreen films.",
       exploreWork: "Explore Selected Work",
       talkCta: "Book a Project",
       showreelTitle: "Evoless Showreel",
       showreelBadge: "Flagship Cuts",
       locationBadge: "Casablanca",
       availableBadge: "Booking New Projects",
-      watchShowreel: "Watch Showreel"
+      watchShowreel: "Watch Showreel",
     },
     portfolio: {
       sectionTitle: "Selected Work",
-      sectionSubtitle: "Curated highlights upfront, dedicated client series by category, and pure aspect-ratio separation.",
+      sectionSubtitle:
+        "Curated highlights upfront, dedicated client series by category, and pure aspect-ratio separation.",
       allCategories: "All",
       viewProject: "Case Study",
       previewHover: "Preview",
@@ -167,7 +169,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       emptyTitle: "No videos in this view yet",
       emptySubtitle: "Publish projects from the Studio dashboard to feature them here.",
       openStudio: "Open Studio",
-      viewAllArchive: "Full Archive"
+      viewAllArchive: "Full Archive",
     },
     caseStudy: {
       backToWork: "Back to Selected Work",
@@ -192,35 +194,41 @@ export const translations: Record<Locale, TranslationDictionary> = {
       theDetailThatMatters: "The Detail That Matters",
       moreLikeThis: "More Like This",
       projectCtaTitle: "Need an edit like this? Let's talk.",
-      projectCtaSubtitle: "Whether you need high-retention performance creative, commercials, or motion design, I'm ready to bring your vision to life.",
-      projectCtaButton: "Inquire About This Service"
+      projectCtaSubtitle:
+        "Whether you need high-retention performance creative, commercials, or motion design, I'm ready to bring your vision to life.",
+      projectCtaButton: "Inquire About This Service",
     },
     services: {
       sectionTitle: "What I Deliver",
-      sectionSubtitle: "Four outcome-focused pillars tailored for retention, conversion, and polish.",
+      sectionSubtitle:
+        "Four outcome-focused pillars tailored for retention, conversion, and polish.",
       deliverables: "Includes",
       toolsUsed: "Stack",
-      bookService: "Start a project"
+      bookService: "Start a project",
     },
     about: {
       sectionTitle: "About & Track Record",
-      sectionSubtitle: "Houssam Elmsafer — video editor & motion designer based in Casablanca.",
+      sectionSubtitle:
+        "Houssam Elmsafer — video editor & motion designer based in Casablanca.",
       bioTitle: "Houssam Elmsafer",
       experienceTitle: "Experience",
       educationTitle: "Education",
       skillsTitle: "Tools & Disciplines",
       languagesTitle: "Languages",
       downloadCvEn: "CV (English)",
-      downloadCvFr: "CV (French)"
+      downloadCvFr: "CV (French)",
     },
     contact: {
       sectionTitle: "Let's Create Together",
-      sectionSubtitle: "Reach out directly on WhatsApp or send a detailed project inquiry below.",
+      sectionSubtitle:
+        "Reach out directly on WhatsApp or send a detailed project inquiry below.",
       optionATitle: "Option A: Direct WhatsApp",
-      optionADesc: "Fastest way to check availability, share brief references, or discuss immediate project turnarounds.",
+      optionADesc:
+        "Fastest way to check availability, share brief references, or discuss immediate project turnarounds.",
       optionABtn: "Let's Talk on WhatsApp",
       optionBTitle: "Option B: Project Inquiry Form",
-      optionBDesc: "Provide project specifics, expected deadlines, and format requirements for a structured proposal.",
+      optionBDesc:
+        "Provide project specifics, expected deadlines, and format requirements for a structured proposal.",
       fullName: "Full Name",
       fullNamePlaceholder: "e.g. Alex Vance",
       emailAddress: "Email Address",
@@ -242,12 +250,15 @@ export const translations: Record<Locale, TranslationDictionary> = {
       deadline: "Target Deadline (Optional)",
       deadlinePlaceholder: "e.g. In 2 weeks, or end of month",
       projectMessage: "Project Description & Brief",
-      projectMessagePlaceholder: "Tell me about your product, desired vibe, footage status, and goals...",
+      projectMessagePlaceholder:
+        "Tell me about your product, desired vibe, footage status, and goals...",
       submitInquiry: "Send Project Inquiry",
       submitting: "Submitting inquiry...",
-      successMessage: "Thank you! Your project inquiry has been sent successfully. I will review your brief and reply within 24 hours.",
-      errorMessage: "Could not send the inquiry right now. Please message directly on WhatsApp or email elmsaferhoussam@gmail.com.",
-      directEmailFallback: "Direct email fallback:"
+      successMessage:
+        "Thank you! Your project inquiry has been sent successfully. I will review your brief and reply within 24 hours.",
+      errorMessage:
+        "Could not send the inquiry right now. Please message directly on WhatsApp or email elmsaferhoussam@gmail.com.",
+      directEmailFallback: "Direct email fallback:",
     },
     footer: {
       brandTagline: "Video editing & motion design by Houssam Elmsafer.",
@@ -255,8 +266,8 @@ export const translations: Record<Locale, TranslationDictionary> = {
       contactDirect: "Direct Contact",
       socials: "Elsewhere",
       rights: "All rights reserved.",
-      backToTop: "Top"
-    }
+      backToTop: "Top",
+    },
   },
 
   fr: {
@@ -273,22 +284,24 @@ export const translations: Record<Locale, TranslationDictionary> = {
       themeToggle: "Changer de thème",
       languageToggle: "Changer de langue",
       menuOpen: "Ouvrir le menu de navigation",
-      menuClose: "Fermer le menu de navigation"
+      menuClose: "Fermer le menu de navigation",
     },
     hero: {
       headline: "Montage conçu pour le rythme et l’attention.",
-      subheadline: "Montage vidéo et motion design — publicités rentables, capsules d'autorité et films grand format.",
+      subheadline:
+        "Montage vidéo et motion design — publicités rentables, capsules d'autorité et films grand format.",
       exploreWork: "Explorer les Projets",
       talkCta: "Démarrer un Projet",
       showreelTitle: "Bande Démo Evoless",
       showreelBadge: "Sélection Phare",
       locationBadge: "Casablanca",
       availableBadge: "Disponible pour nouveaux projets",
-      watchShowreel: "Voir la Bande Démo"
+      watchShowreel: "Voir la Bande Démo",
     },
     portfolio: {
       sectionTitle: "Projets Sélectionnés",
-      sectionSubtitle: "Aperçu exécutif en tête, séries clients dédiées par catégorie et respect strict des ratios.",
+      sectionSubtitle:
+        "Aperçu exécutif en tête, séries clients dédiées par catégorie et respect strict des ratios.",
       allCategories: "Tout",
       viewProject: "Étude de cas",
       previewHover: "Aperçu",
@@ -296,7 +309,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       emptyTitle: "Aucune vidéo dans cette vue",
       emptySubtitle: "Publiez des projets depuis le Studio pour les afficher ici.",
       openStudio: "Ouvrir le Studio",
-      viewAllArchive: "Archives"
+      viewAllArchive: "Archives",
     },
     caseStudy: {
       backToWork: "Retour aux projets",
@@ -321,35 +334,41 @@ export const translations: Record<Locale, TranslationDictionary> = {
       theDetailThatMatters: "Le Détail Qui Change Tout",
       moreLikeThis: "Projets Similaires",
       projectCtaTitle: "Besoin d'un montage comme celui-ci ? Discutons-en.",
-      projectCtaSubtitle: "Que vous cherchiez des formats verticaux à forte rétention, un spot publicitaire ou du motion design, je donne vie à vos idées.",
-      projectCtaButton: "Démarrer ce type de projet"
+      projectCtaSubtitle:
+        "Que vous cherchiez des formats verticaux à forte rétention, un spot publicitaire ou du motion design, je donne vie à vos idées.",
+      projectCtaButton: "Démarrer ce type de projet",
     },
     services: {
       sectionTitle: "Ce que je livre",
-      sectionSubtitle: "Quatre piliers orientés résultats pour la rétention, la conversion et l’impact.",
+      sectionSubtitle:
+        "Quatre piliers orientés résultats pour la rétention, la conversion et l’impact.",
       deliverables: "Inclus",
       toolsUsed: "Outils",
-      bookService: "Lancer un projet"
+      bookService: "Lancer un projet",
     },
     about: {
       sectionTitle: "Profil & Parcours",
-      sectionSubtitle: "Houssam Elmsafer — monteur vidéo et motion designer basé à Casablanca.",
+      sectionSubtitle:
+        "Houssam Elmsafer — monteur vidéo et motion designer basé à Casablanca.",
       bioTitle: "Houssam Elmsafer",
       experienceTitle: "Expérience",
       educationTitle: "Formation",
       skillsTitle: "Outils & Disciplines",
       languagesTitle: "Langues",
       downloadCvEn: "CV (Anglais)",
-      downloadCvFr: "CV (Français)"
+      downloadCvFr: "CV (Français)",
     },
     contact: {
       sectionTitle: "Créons Ensemble",
-      sectionSubtitle: "Contactez-moi directement sur WhatsApp ou complétez le formulaire de projet ci-dessous.",
+      sectionSubtitle:
+        "Contactez-moi directement sur WhatsApp ou complétez le formulaire de projet ci-dessous.",
       optionATitle: "Option A : WhatsApp Direct",
-      optionADesc: "Le moyen le plus direct pour vérifier ma disponibilité, envoyer des rushs ou discuter d'un besoin urgent.",
+      optionADesc:
+        "Le moyen le plus direct pour vérifier ma disponibilité, envoyer des rushs ou discuter d'un besoin urgent.",
       optionABtn: "Discuter sur WhatsApp",
       optionBTitle: "Option B : Formulaire de Projet",
-      optionBDesc: "Partagez vos objectifs, délais et contraintes techniques pour recevoir une estimation personnalisée.",
+      optionBDesc:
+        "Partagez vos objectifs, délais et contraintes techniques pour recevoir une estimation personnalisée.",
       fullName: "Nom & Prénom",
       fullNamePlaceholder: "ex. Karim Benani",
       emailAddress: "Adresse Email",
@@ -371,12 +390,15 @@ export const translations: Record<Locale, TranslationDictionary> = {
       deadline: "Délai Souhaité (Optionnel)",
       deadlinePlaceholder: "ex. D'ici 2 semaines, ou fin de mois",
       projectMessage: "Description & Brief du Projet",
-      projectMessagePlaceholder: "Parlez-moi de votre produit, de l'ambiance recherchée, de vos rushs et de vos objectifs...",
+      projectMessagePlaceholder:
+        "Parlez-moi de votre produit, de l'ambiance recherchée, de vos rushs et de vos objectifs...",
       submitInquiry: "Envoyer la Demande",
       submitting: "Envoi en cours...",
-      successMessage: "Merci ! Votre demande a été transmise avec succès. Je l'étudierai et vous répondrai sous 24 heures.",
-      errorMessage: "Impossible d'envoyer la demande pour le moment. Veuillez me contacter directement sur WhatsApp ou par email à elmsaferhoussam@gmail.com.",
-      directEmailFallback: "Adresse email directe :"
+      successMessage:
+        "Merci ! Votre demande a été transmise avec succès. Je l'étudierai et vous répondrai sous 24 heures.",
+      errorMessage:
+        "Impossible d'envoyer la demande pour le moment. Veuillez me contacter directement sur WhatsApp ou par email à elmsaferhoussam@gmail.com.",
+      directEmailFallback: "Adresse email directe :",
     },
     footer: {
       brandTagline: "Montage vidéo et motion design par Houssam Elmsafer.",
@@ -384,7 +406,144 @@ export const translations: Record<Locale, TranslationDictionary> = {
       contactDirect: "Contact",
       socials: "Réseaux",
       rights: "Tous droits réservés.",
-      backToTop: "Haut"
-    }
-  }
+      backToTop: "Haut",
+    },
+  },
+
+  ar: {
+    nav: {
+      brand: "Evoless",
+      work: "الأعمال",
+      services: "الخدمات",
+      about: "عنّي",
+      experience: "المسار المهني",
+      contact: "تواصل معي",
+      downloadCv: "السيرة الذاتية",
+      cvBadge: "AR",
+      studio: "الاستوديو",
+      themeToggle: "تبديل المظهر",
+      languageToggle: "تغيير اللغة",
+      menuOpen: "فتح قائمة التنقل",
+      menuClose: "إغلاق قائمة التنقل",
+    },
+    hero: {
+      headline: "مونتاج يُصنع للإيقاع، السرد، وخطف الانتباه.",
+      subheadline:
+        "مونتاج فيديو وموشن جرافيك احترافي — إعلانات تجارية عالية التحويل، ريلز لبناء الثقة، وأفلام بصرية متكاملة.",
+      exploreWork: "استكشف الأعمال المختارة",
+      talkCta: "ابدأ مشروعك",
+      showreelTitle: "شريط أعمال Evoless",
+      showreelBadge: "أبرز الأعمال",
+      locationBadge: "الدار البيضاء",
+      availableBadge: "متاح لمشاريع جديدة",
+      watchShowreel: "شاهد العرض التعريفي",
+    },
+    portfolio: {
+      sectionTitle: "الأعمال المختارة",
+      sectionSubtitle:
+        "إنتاجات منتقاة بعناية في الواجهة، وسلاسل عملاء مصنفة حسب المجال مع احترام تام لأبعاد كل شاشة.",
+      allCategories: "الكل",
+      viewProject: "دراسة الحالة",
+      previewHover: "معاينة",
+      featuredBadge: "Best One",
+      emptyTitle: "لا توجد فيديوهات في هذا القسم حالياً",
+      emptySubtitle: "قم بنشر المشاريع من لوحة الاستوديو لعرضها هنا.",
+      openStudio: "فتح الاستوديو",
+      viewAllArchive: "الأرشيف الكامل",
+    },
+    caseStudy: {
+      backToWork: "العودة إلى الأعمال المختارة",
+      client: "العميل / العلامة التجارية",
+      year: "السنة",
+      role: "الدور التنفيذي",
+      format: "المقاس / الصيغة",
+      software: "البرامج المستخدمة",
+      tags: "الكلمات المفتاحية",
+      theBrief: "الموجز التنفيذي (Brief)",
+      creativeApproach: "المنهجية الإبداعية",
+      rhythm: "إيقاع المونتاج والوتيرة",
+      hookStrategy: "استراتيجية الخطاف الافتتاحي (Hook)",
+      visualHierarchy: "التدرج البصري وتوازن الكادر",
+      captionStrategy: "استراتيجية النصوص والاستبقاء",
+      soundDesign: "الهندسة الصوتية والمؤثرات (Foley)",
+      motionGraphics: "الموشن جرافيك والخطوط المتحركة",
+      colorTreatment: "المعالجة اللونية (Color Grading)",
+      editingBreakdown: "تحليل تفاصيل المونتاج",
+      results: "النتائج الموثقة",
+      editorsNotes: "ملاحظات المونتير",
+      theDetailThatMatters: "التفصيل الذي يصنع الفارق",
+      moreLikeThis: "أعمال مشابهة",
+      projectCtaTitle: "هل تبحث عن مونتاج بهذا المستوى؟ دعنا نتحدث.",
+      projectCtaSubtitle:
+        "سواء كنت تحتاج إلى إعلانات عالية التحويل، ريلز احترافية، أو موشن جرافيك مخصص لعلامتك التجارية، أنا جاهز لتحويل رؤيتك إلى واقع.",
+      projectCtaButton: "اطلب خدمة مماثلة",
+    },
+    services: {
+      sectionTitle: "ماذا أقدّم لك؟",
+      sectionSubtitle:
+        "أربعة مسارات إنتاجية مصممة لرفع معدل المشاهدة، زيادة المبيعات، وتقديم جودة بصرية تليق بعلامتك.",
+      deliverables: "المخرجات المشمولة",
+      toolsUsed: "البرامج والأدوات",
+      bookService: "ابدأ مشروعك",
+    },
+    about: {
+      sectionTitle: "نبذة عني والمسار المهني",
+      sectionSubtitle:
+        "حسام المسافر — مونتير فيديو ومصمم موشن جرافيك مقيم في الدار البيضاء.",
+      bioTitle: "حسام المسافر",
+      experienceTitle: "الخبرة المهنية",
+      educationTitle: "التكوين الأكاديمي",
+      skillsTitle: "الأدوات والتخصصات",
+      languagesTitle: "اللغات",
+      downloadCvEn: "السيرة الذاتية (EN)",
+      downloadCvFr: "السيرة الذاتية (FR)",
+    },
+    contact: {
+      sectionTitle: "لنصنع مشروعك القادم معاً",
+      sectionSubtitle:
+        "تواصل مباشرة عبر واتساب أو أرسل تفاصيل مشروعك عبر البريد الإلكتروني.",
+      optionATitle: "تواصل مباشر عبر واتساب",
+      optionADesc:
+        "أسرع وسيلة للتحقق من التوفر، مشاركة روابط المواد الخام، أو الاتفاق على مواعيد التسليم.",
+      optionABtn: "تحدث معي عبر واتساب",
+      optionBTitle: "نموذج طلب مشروع",
+      optionBDesc: "شارك تفاصيل المشروع والموعد المستهدف للحصول على عرض واضح.",
+      fullName: "الاسم الكامل",
+      fullNamePlaceholder: "مثال: كريم بناني",
+      emailAddress: "البريد الإلكتروني",
+      emailPlaceholder: "name@company.com",
+      preferredMethod: "وسيلة التواصل المفضلة",
+      methodWhatsApp: "واتساب",
+      methodEmail: "البريد الإلكتروني",
+      methodPhone: "مكالمة هاتفية",
+      phoneOrWhatsApp: "رقم الواتساب / الهاتف (اختياري)",
+      phonePlaceholder: "+212 ... أو رمز بلدك",
+      serviceType: "نوع الخدمة المطلوبة",
+      selectService: "اختر الخدمة...",
+      budgetRange: "الميزانية التقديرية (اختياري)",
+      selectBudget: "اختر النطاق...",
+      budgetUnder500: "أقل من 500$ (فيديو تجريبي / مونتاج فردي)",
+      budget500to1500: "500$ – 1,500$ (باقة ريلز / إعلان تجاري)",
+      budget1500to3000: "1,500$ – 3,000$ (حملة إعلانية متكاملة)",
+      budgetAbove3000: "3,000$+ (تعاقد شهري مستمر / باقة شاملة)",
+      deadline: "الموعد المستهدف (اختياري)",
+      deadlinePlaceholder: "مثال: خلال أسبوعين أو نهاية الشهر",
+      projectMessage: "تفاصيل المشروع",
+      projectMessagePlaceholder: "أخبرني عن علامتك التجارية، نوع الفيديو، والأهداف المرجوة...",
+      submitInquiry: "إرسال الطلب",
+      submitting: "جاري الإرسال...",
+      successMessage: "شكراً لك! تم استلام طلبك وسأتواصل معك خلال 24 ساعة.",
+      errorMessage:
+        "تعذر إرسال الطلب الآن. يرجى التواصل مباشرة عبر واتساب أو البريد elmsaferhoussam@gmail.com.",
+      directEmailFallback: "البريد الإلكتروني المباشر:",
+    },
+    footer: {
+      brandTagline: "مونتاج الفيديو والموشن جرافيك بإشراف حسام المسافر.",
+      quickLinks: "روابط سريعة",
+      contactDirect: "تواصل مباشر",
+      socials: "منصات التواصل",
+      rights: "جميع الحقوق محفوظة.",
+      backToTop: "للأعلى",
+    },
+  },
 };

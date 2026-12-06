@@ -173,6 +173,7 @@ export function getDbConfigStatus(): DbConfigStatus {
 let neonQueryFn: ReturnType<typeof neon> | null = null;
 let neonQueryUrl: string | null = null;
 let supabaseClient: SupabaseClient | null = null;
+let supabaseCachedClient: SupabaseClient | null = null;
 let supabaseKeyPair: string | null = null;
 let tableInitialized = false;
 
@@ -187,21 +188,40 @@ function getNeonQuery() {
   return neonQueryFn;
 }
 
-function getSupabase() {
+function getSupabase(noStore = true) {
   const creds = getSupabaseCreds();
   if (!creds) return null;
   const sig = `${creds.url}::${creds.key}`;
-  if (!supabaseClient || supabaseKeyPair !== sig) {
-    supabaseClient = createClient(creds.url, creds.key, {
-      auth: { persistSession: false },
-      global: {
-        // Bypass Next.js Data Cache so every SSR/API read reflects latest DB writes immediately
-        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
-      },
-    });
+  if (supabaseKeyPair !== sig) {
+    supabaseClient = null;
+    supabaseCachedClient = null;
     supabaseKeyPair = sig;
   }
-  return supabaseClient;
+
+  if (noStore) {
+    if (!supabaseClient) {
+      supabaseClient = createClient(creds.url, creds.key, {
+        auth: { persistSession: false },
+        global: {
+          // Bypass Next.js Data Cache for Studio & CMS write/read routes
+          fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+        },
+      });
+    }
+    return supabaseClient;
+  }
+
+  if (!supabaseCachedClient) {
+    supabaseCachedClient = createClient(creds.url, creds.key, {
+      auth: { persistSession: false },
+      global: {
+        // Allow Next.js Data Cache / ISR tag invalidation for fast edge-cached public renders
+        fetch: (input, init) =>
+          fetch(input, { ...init, next: { tags: ['portfolio-data'], revalidate: 3600 } }),
+      },
+    });
+  }
+  return supabaseCachedClient;
 }
 
 /**
@@ -242,14 +262,16 @@ function parseMaybePortfolioData(raw: unknown): PortfolioData | null {
  * Reads portfolio data from the active persistent backend without caching.
  * Explicitly distinguishes between "empty" (safe to seed) and "error" (never overwrite).
  */
-export async function loadPortfolioDataFromDb(): Promise<DbLoadResult> {
+export async function loadPortfolioDataFromDb(options?: { noStore?: boolean }): Promise<DbLoadResult> {
   const status = getDbConfigStatus();
   if (!status.isConfigured) {
     return { status: 'unconfigured' };
   }
 
+  const noStore = options?.noStore !== false;
+
   if (status.provider === 'supabase') {
-    const supabase = getSupabase();
+    const supabase = getSupabase(noStore);
     if (!supabase) return { status: 'unconfigured' };
     try {
       const { data, error } = await supabase

@@ -1,67 +1,44 @@
 import { MetadataRoute } from 'next';
-import { getPortfolioDataAsync, selectPublishedProjects } from '@/lib/cms-store';
+import { getCachedPortfolioData, selectPublishedProjects } from '@/lib/cms-store';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://evoless.com';
-  const data = await getPortfolioDataAsync();
+  const data = await getCachedPortfolioData();
   const projects = selectPublishedProjects(data);
 
-  const entries: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/en`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/en`,
-          fr: `${baseUrl}/fr`,
-        },
-      },
-    },
-    {
-      url: `${baseUrl}/fr`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/en`,
-          fr: `${baseUrl}/fr`,
-        },
-      },
-    },
-  ];
+  const locales = ['en', 'fr', 'ar'] as const;
 
-  // Add all project pages in EN and FR
+  const entries: MetadataRoute.Sitemap = locales.map((lang) => ({
+    url: `${baseUrl}/${lang}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 1.0,
+    alternates: {
+      languages: {
+        en: `${baseUrl}/en`,
+        fr: `${baseUrl}/fr`,
+        ar: `${baseUrl}/ar`,
+      },
+    },
+  }));
+
   projects.forEach((proj) => {
-    entries.push({
-      url: `${baseUrl}/en/work/${proj.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/en/work/${proj.slug}`,
-          fr: `${baseUrl}/fr/work/${proj.slug}`,
+    locales.forEach((lang) => {
+      entries.push({
+        url: `${baseUrl}/${lang}/work/${proj.slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly',
+        priority: 0.8,
+        alternates: {
+          languages: {
+            en: `${baseUrl}/en/work/${proj.slug}`,
+            fr: `${baseUrl}/fr/work/${proj.slug}`,
+            ar: `${baseUrl}/ar/work/${proj.slug}`,
+          },
         },
-      },
-    });
-
-    entries.push({
-      url: `${baseUrl}/fr/work/${proj.slug}`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/en/work/${proj.slug}`,
-          fr: `${baseUrl}/fr/work/${proj.slug}`,
-        },
-      },
+      });
     });
   });
 

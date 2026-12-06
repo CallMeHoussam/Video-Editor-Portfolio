@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { unstable_cache } from 'next/cache';
 import {
   PortfolioData,
   Project,
@@ -194,12 +195,13 @@ export function getPortfolioData(): PortfolioData {
 }
 
 /**
- * Async loader — ALWAYS reads live data from persistent cloud DB in production when configured.
+ * Async loader — Reads live data from persistent cloud DB.
+ * Pass `{ noStore: false }` for ISR/cached public rendering; omit for live Studio/CMS operations.
  */
-export async function getPortfolioDataAsync(): Promise<PortfolioData> {
+export async function getPortfolioDataAsync(options?: { noStore?: boolean }): Promise<PortfolioData> {
   const dbStatus = getDbConfigStatus();
   if (dbStatus.isConfigured) {
-    const loadResult = await loadPortfolioDataFromDb();
+    const loadResult = await loadPortfolioDataFromDb({ noStore: options?.noStore ?? true });
 
     if (loadResult.status === 'found') {
       const migrated = ensureFoldersAndMigration(loadResult.data, false);
@@ -212,7 +214,7 @@ export async function getPortfolioDataAsync(): Promise<PortfolioData> {
       const seedSource = readLocalJsonOrInitial();
       const seedRes = await seedPortfolioDataInDbIfEmpty(seedSource);
       if (seedRes.ok) {
-        const verifyLoad = await loadPortfolioDataFromDb();
+        const verifyLoad = await loadPortfolioDataFromDb({ noStore: true });
         if (verifyLoad.status === 'found') {
           const migrated = ensureFoldersAndMigration(verifyLoad.data, false);
           memoryStore = migrated;
@@ -234,6 +236,20 @@ export async function getPortfolioDataAsync(): Promise<PortfolioData> {
   memoryStore = localData;
   return localData;
 }
+
+/**
+ * Cached loader for public portfolio pages — edge cached up to 1h and invalidated immediately on Studio save.
+ */
+export const getCachedPortfolioData = unstable_cache(
+  async (): Promise<PortfolioData> => {
+    return getPortfolioDataAsync({ noStore: false });
+  },
+  ['portfolio-data-store'],
+  {
+    tags: ['portfolio-data'],
+    revalidate: 3600,
+  }
+);
 
 /**
  * Persists portfolio changes safely.

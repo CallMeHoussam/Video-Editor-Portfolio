@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Locale, Project, Category, SiteSettings } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
+import { getLocalizedText, pickByLocale } from '@/lib/translations-helpers';
 import { VideoPlayer } from './VideoPlayer';
 import { ProjectCard } from './ProjectCard';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
@@ -26,52 +27,61 @@ export function CaseStudyDetail({
 }: CaseStudyDetailProps) {
   const t = translations[locale].caseStudy;
 
-  const title = project.title[locale] || project.title.en;
-  const shortDesc = project.shortDescription?.[locale] || project.shortDescription?.en;
-  const brief = project.brief?.[locale] || project.brief?.en;
-  const role = project.role?.[locale] || project.role?.en;
+  const title = getLocalizedText(project.title, locale);
+  const shortDesc = getLocalizedText(project.shortDescription, locale);
+  const brief = getLocalizedText(project.brief, locale);
+  const role = getLocalizedText(project.role, locale);
 
   const categoryLabels = (project.categories || [])
-    .map((catId) => categories.find((c) => c.id === catId)?.name[locale] || catId)
+    .map((catId) => {
+      const cat = categories.find((c) => c.id === catId);
+      return cat ? getLocalizedText(cat.name, locale, catId) : catId;
+    })
     .filter(Boolean);
 
   const approachItems = [
-    { label: t.rhythm, value: project.creativeApproach?.rhythm?.[locale] },
-    { label: t.hookStrategy, value: project.creativeApproach?.hookStrategy?.[locale] },
-    { label: t.visualHierarchy, value: project.creativeApproach?.visualHierarchy?.[locale] },
-    { label: t.captionStrategy, value: project.creativeApproach?.captionStrategy?.[locale] },
-    { label: t.soundDesign, value: project.creativeApproach?.soundDesign?.[locale] },
-    { label: t.motionGraphics, value: project.creativeApproach?.motionGraphics?.[locale] },
-    { label: t.colorTreatment, value: project.creativeApproach?.colorTreatment?.[locale] },
+    { label: t.rhythm, value: getLocalizedText(project.creativeApproach?.rhythm, locale) },
+    { label: t.hookStrategy, value: getLocalizedText(project.creativeApproach?.hookStrategy, locale) },
+    { label: t.visualHierarchy, value: getLocalizedText(project.creativeApproach?.visualHierarchy, locale) },
+    { label: t.captionStrategy, value: getLocalizedText(project.creativeApproach?.captionStrategy, locale) },
+    { label: t.soundDesign, value: getLocalizedText(project.creativeApproach?.soundDesign, locale) },
+    { label: t.motionGraphics, value: getLocalizedText(project.creativeApproach?.motionGraphics, locale) },
+    { label: t.colorTreatment, value: getLocalizedText(project.creativeApproach?.colorTreatment, locale) },
   ].filter((item) => Boolean(item.value && item.value.trim()));
 
   const hasNotes = Boolean(
-    project.editorsNotes?.note?.[locale]?.trim() ||
-      project.editorsNotes?.detailThatMatters?.[locale]?.trim()
+    getLocalizedText(project.editorsNotes?.note, locale) ||
+      getLocalizedText(project.editorsNotes?.detailThatMatters, locale)
   );
 
   const hasResults = Boolean(
     (project.results?.metrics && project.results.metrics.length > 0) ||
-      project.results?.description?.[locale]?.trim()
+      getLocalizedText(project.results?.description, locale)
   );
 
   return (
     <article className="pt-28 pb-20 sm:pt-36 sm:pb-28">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
         {/* Draft Notice */}
         {isPreview && (
           <div className="mb-8 px-4 py-3 rounded-md border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-300">
             <span>
               <strong>Draft Preview</strong> —{' '}
-              {locale === 'fr'
-                ? 'Cette vidéo est masquée du portfolio public.'
-                : 'This film is currently unpublished.'}
+              {pickByLocale(locale, {
+                en: 'This film is currently unpublished.',
+                fr: 'Cette vidéo est masquée du portfolio public.',
+                ar: 'هذا الفيديو محفوظ كمسودة غير منشورة حالياً.',
+              })}
             </span>
             <Link
               href="/studio"
               className="underline underline-offset-4 font-medium hover:text-amber-200 shrink-0"
             >
-              {locale === 'fr' ? 'Retour au Studio' : 'Back to Studio'}
+              {pickByLocale(locale, {
+                en: 'Back to Studio',
+                fr: 'Retour au Studio',
+                ar: 'العودة للاستوديو',
+              })}
             </Link>
           </div>
         )}
@@ -80,9 +90,9 @@ export function CaseStudyDetail({
         <div className="mb-10">
           <Link
             href={`/${locale}#work`}
-            className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors min-h-[40px]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
             <span>{t.backToWork}</span>
           </Link>
         </div>
@@ -100,7 +110,7 @@ export function CaseStudyDetail({
             <span className="tabular-nums">{project.year}</span>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.08] text-[var(--text-primary)] mb-5">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--text-primary)] mb-5">
             {title}
           </h1>
 
@@ -112,7 +122,7 @@ export function CaseStudyDetail({
         </header>
 
         {/* Main Video Stage */}
-        <section className="mb-14 bg-[#070709] border border-[var(--border-subtle)] rounded-lg p-3 sm:p-6 flex justify-center">
+        <section className="mb-14 bg-[#070709] border border-[var(--border-subtle)] rounded-xl p-3 sm:p-6 flex justify-center">
           <VideoPlayer
             provider={project.videoProvider}
             url={project.videoUrl}
@@ -138,7 +148,7 @@ export function CaseStudyDetail({
             </div>
             <div>
               <dt className="text-[var(--text-muted)] uppercase tracking-wider mb-1">{t.format}</dt>
-              <dd className="text-[var(--text-primary)] font-medium">
+              <dd dir="ltr" className="text-[var(--text-primary)] font-medium text-start">
                 {project.format || project.aspectRatio}
               </dd>
             </div>
@@ -195,13 +205,13 @@ export function CaseStudyDetail({
                     {project.breakdowns.map((block) => (
                       <div
                         key={block.id}
-                        className="border-l-2 border-[var(--border-strong)] pl-4 py-1"
+                        className="border-s-2 border-[var(--border-strong)] ps-4 py-1"
                       >
                         <h3 className="text-sm font-medium text-[var(--text-primary)] mb-1">
-                          {block.title[locale] || block.title.en}
+                          {getLocalizedText(block.title, locale)}
                         </h3>
                         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                          {block.content[locale] || block.content.en}
+                          {getLocalizedText(block.content, locale)}
                         </p>
                       </div>
                     ))}
@@ -213,22 +223,22 @@ export function CaseStudyDetail({
             {(hasNotes || hasResults) && (
               <aside className="lg:col-span-5 flex flex-col gap-8">
                 {hasNotes && (
-                  <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-6">
+                  <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-6">
                     <h2 className="font-display text-base font-semibold text-[var(--text-primary)] mb-4">
                       {t.editorsNotes}
                     </h2>
-                    {project.editorsNotes?.note?.[locale] && (
+                    {getLocalizedText(project.editorsNotes?.note, locale) && (
                       <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-4">
-                        {project.editorsNotes.note[locale]}
+                        {getLocalizedText(project.editorsNotes?.note, locale)}
                       </p>
                     )}
-                    {project.editorsNotes?.detailThatMatters?.[locale] && (
+                    {getLocalizedText(project.editorsNotes?.detailThatMatters, locale) && (
                       <div className="pt-4 border-t border-[var(--border-subtle)]">
                         <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent)] mb-1.5">
                           {t.theDetailThatMatters}
                         </p>
                         <p className="text-sm text-[var(--text-primary)] leading-relaxed">
-                          {project.editorsNotes.detailThatMatters[locale]}
+                          {getLocalizedText(project.editorsNotes?.detailThatMatters, locale)}
                         </p>
                       </div>
                     )}
@@ -236,7 +246,7 @@ export function CaseStudyDetail({
                 )}
 
                 {hasResults && (
-                  <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-6">
+                  <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-6">
                     <h2 className="font-display text-base font-semibold text-[var(--text-primary)] mb-4">
                       {t.results}
                     </h2>
@@ -244,19 +254,19 @@ export function CaseStudyDetail({
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         {project.results.metrics.map((metric, i) => (
                           <div key={i}>
-                            <div className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+                            <div dir="ltr" className="font-display text-2xl font-semibold text-[var(--text-primary)] text-start">
                               {metric.value}
                             </div>
                             <div className="text-xs text-[var(--text-muted)]">
-                              {metric.label[locale] || metric.label.en}
+                              {getLocalizedText(metric.label, locale)}
                             </div>
                           </div>
                         ))}
                       </div>
                     )}
-                    {project.results?.description?.[locale] && (
+                    {getLocalizedText(project.results?.description, locale) && (
                       <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                        {project.results.description[locale]}
+                        {getLocalizedText(project.results?.description, locale)}
                       </p>
                     )}
                   </div>
@@ -278,10 +288,10 @@ export function CaseStudyDetail({
           </div>
           <Link
             href={`/${locale}#contact`}
-            className="inline-flex items-center gap-1.5 px-5 py-3 rounded-md bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover-bg)] text-xs font-medium transition-colors shrink-0 self-start sm:self-center"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover-bg)] text-xs font-semibold transition-colors shrink-0 self-start sm:self-center"
           >
             <span>{t.projectCtaButton}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
           </Link>
         </section>
 
@@ -291,7 +301,7 @@ export function CaseStudyDetail({
             <h2 className="font-display text-xl font-semibold text-[var(--text-primary)] mb-8">
               {t.moreLikeThis}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedProjects.map((rel) => (
                 <ProjectCard key={rel.id} project={rel} locale={locale} />
               ))}

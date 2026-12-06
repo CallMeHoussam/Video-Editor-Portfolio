@@ -3,36 +3,40 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Locale } from '@/types/portfolio';
 import {
-  getPortfolioDataAsync,
+  getCachedPortfolioData,
   selectFolderBySlug,
   selectProjectsInFolder,
   selectBestOneForFolder,
   selectSiteSettings,
 } from '@/lib/cms-store';
+import { getLocalizedText } from '@/lib/translations-helpers';
 import { Navbar } from '@/components/Navbar';
 import { FolderView } from '@/components/FolderView';
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp';
 import { Footer } from '@/components/Footer';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export async function generateMetadata({
-  params
+  params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
-  const data = await getPortfolioDataAsync();
+  const data = await getCachedPortfolioData();
   const folder = selectFolderBySlug(data, slug);
 
   if (!folder) {
     return { title: 'Folder Not Found — Evoless' };
   }
 
-  const locale = (lang === 'fr' ? 'fr' : 'en') as Locale;
-  const folderName = folder.name[locale] || folder.name.en || folder.id;
-  const description = folder.description?.[locale] || folder.description?.en || `Video portfolio collection for ${folderName}`;
+  const locale: Locale = lang === 'fr' || lang === 'ar' ? lang : 'en';
+  const folderName = getLocalizedText(folder.name, locale, folder.id);
+  const description = getLocalizedText(
+    folder.description,
+    locale,
+    `Video portfolio collection for ${folderName}`
+  );
 
   return {
     title: `${folderName} — Evoless Portfolio`,
@@ -41,35 +45,33 @@ export async function generateMetadata({
       canonical: `/${lang}/folder/${slug}`,
       languages: {
         en: `/en/folder/${slug}`,
-        fr: `/fr/folder/${slug}`
-      }
-    }
+        fr: `/fr/folder/${slug}`,
+        ar: `/ar/folder/${slug}`,
+      },
+    },
   };
 }
 
 export default async function FolderPage({
-  params
+  params,
 }: {
   params: Promise<{ lang: string; slug: string }>;
 }) {
   const { lang, slug } = await params;
 
-  if (lang !== 'en' && lang !== 'fr') {
+  if (lang !== 'en' && lang !== 'fr' && lang !== 'ar') {
     notFound();
   }
 
   const locale = lang as Locale;
-  const data = await getPortfolioDataAsync();
+  const data = await getCachedPortfolioData();
   const folder = selectFolderBySlug(data, slug);
 
   if (!folder) {
     notFound();
   }
 
-  // Get published projects for this folder
   const projects = selectProjectsInFolder(data, folder.id, true);
-
-  // If no published videos in this folder, do not display publicly
   if (projects.length === 0) {
     notFound();
   }

@@ -362,7 +362,7 @@ export function VideoPlayer({
         )}
         <div className="relative z-10 max-w-md mx-auto">
           <div className="w-12 h-12 rounded-full mx-auto mb-4 bg-white/5 border border-white/15 flex items-center justify-center text-[#F4F3F0]">
-            <Play className="w-4 h-4 ml-0.5 fill-current" />
+            <Play className="w-4 h-4 translate-x-[1px] fill-current" />
           </div>
           <p className="text-sm font-medium text-[#F4F3F0] mb-1">
             {title || 'Video not yet linked'}
@@ -454,11 +454,12 @@ export function VideoPlayer({
               aria-label="Play video"
               className="absolute inset-0 m-auto w-14 h-14 flex items-center justify-center rounded-full bg-[#0A0A0C]/80 border border-white/25 text-white backdrop-blur-sm hover:scale-105 transition-transform duration-200 z-10"
             >
-              <Play className="w-5 h-5 ml-0.5 fill-white" />
+              <Play className="w-5 h-5 translate-x-[1px] fill-white" />
             </button>
           )}
 
           <div
+            dir="ltr"
             className={`absolute bottom-3 left-3 right-3 z-20 transition-opacity duration-300 ${
               showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}

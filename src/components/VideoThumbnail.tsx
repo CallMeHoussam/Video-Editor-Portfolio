@@ -12,6 +12,7 @@ interface VideoThumbnailProps {
   className?: string;
   showPlayButton?: boolean;
   isHovering?: boolean;
+  priority?: boolean;
 }
 
 export function VideoThumbnail({
@@ -22,6 +23,7 @@ export function VideoThumbnail({
   className = '',
   showPlayButton = true,
   isHovering = false,
+  priority = false,
 }: VideoThumbnailProps) {
   const [imageError, setImageError] = useState(false);
   const [previewReady, setPreviewReady] = useState(false);
@@ -57,10 +59,12 @@ export function VideoThumbnail({
           alt={title}
           draggable={false}
           onError={() => setImageError(true)}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          fetchPriority={priority ? 'high' : 'auto'}
           className={`w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] ${
             isHovering && previewReady ? 'opacity-0' : 'opacity-100'
           }`}
-          loading="lazy"
         />
       ) : (
         <div className="relative w-full h-full flex flex-col justify-between p-5 bg-[#111113] text-[#F4F4F5]">
@@ -103,7 +107,7 @@ export function VideoThumbnail({
       {showPlayButton && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
           <div className="w-12 h-12 rounded-full bg-[#09090B]/70 border border-white/25 text-[#F4F4F5] flex items-center justify-center backdrop-blur-md shadow-lg transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:bg-[#F4F4F5] group-hover:text-[#09090B] group-hover:border-[#F4F4F5]">
-            <Play className="w-4 h-4 ml-0.5 fill-current" />
+            <Play className="w-4 h-4 translate-x-[1px] fill-current" />
           </div>
         </div>
       )}

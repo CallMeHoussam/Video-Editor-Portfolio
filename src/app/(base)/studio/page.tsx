@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   description: 'Manage video projects, folders, and Best One highlights for Evoless portfolio.',
   robots: {
     index: false,
-    follow: false
-  }
+    follow: false,
+  },
 };
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,7 @@ export default async function StudioPage() {
     return <StudioLogin />;
   }
 
-  const data = await getPortfolioDataAsync();
+  const data = await getPortfolioDataAsync({ noStore: true });
   const dbStatus = getDbConfigStatus();
   const onVercel = isVercelRuntime();
   const initialPersistence = {

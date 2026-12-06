@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Locale, Folder, Project } from '@/types/portfolio';
+import { getLocalizedText, pickByLocale } from '@/lib/translations-helpers';
 import { VideoPlayer } from './VideoPlayer';
 import { ProjectCard } from './ProjectCard';
 import { ArrowLeft, ArrowUpRight, Play } from 'lucide-react';
@@ -22,31 +23,41 @@ export function FolderView({
 }: FolderViewProps) {
   const [activeVideo, setActiveVideo] = useState<Project>(bestOne);
 
-  const folderName = folder.name[locale] || folder.name.en;
-  const folderDesc = folder.description?.[locale] || folder.description?.en;
+  const folderName = getLocalizedText(folder.name, locale);
+  const folderDesc = getLocalizedText(folder.description, locale);
   const remainingVideos = projects.filter((p) => p.id !== bestOne.id);
-  const activeTitle = activeVideo.title[locale] || activeVideo.title.en;
-  const activeDesc = activeVideo.shortDescription?.[locale] || activeVideo.shortDescription?.en;
+  const activeTitle = getLocalizedText(activeVideo.title, locale);
+  const activeDesc = getLocalizedText(activeVideo.shortDescription, locale);
 
   return (
     <div className="pt-28 pb-20 sm:pt-36 sm:pb-28">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Top Back Navigation */}
         <div className="mb-8">
           <Link
             href={`/${locale}#work`}
-            className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors min-h-[40px]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{locale === 'fr' ? 'Retour aux projets' : 'Back to Selected Work'}</span>
+            <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+            <span>
+              {pickByLocale(locale, {
+                en: 'Back to Selected Work',
+                fr: 'Retour aux projets',
+                ar: 'العودة إلى الأعمال المختارة',
+              })}
+            </span>
           </Link>
         </div>
 
         {/* Folder Editorial Header */}
         <header className="pb-10 border-b border-[var(--border-subtle)] mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">
-              {locale === 'fr' ? 'Dossier Client' : 'Client Folder'}
+            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--text-muted)] mb-2">
+              {pickByLocale(locale, {
+                en: 'Client Folder',
+                fr: 'Dossier Client',
+                ar: 'ملف العميل',
+              })}
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
               {folderName}
@@ -60,20 +71,18 @@ export function FolderView({
 
           <div className="text-xs text-[var(--text-muted)] tabular-nums shrink-0">
             {projects.length}{' '}
-            {locale === 'fr'
-              ? projects.length > 1
-                ? 'vidéos publiées'
-                : 'vidéo publiée'
-              : projects.length > 1
-                ? 'published films'
-                : 'published film'}
+            {pickByLocale(locale, {
+              en: projects.length > 1 ? 'published films' : 'published film',
+              fr: projects.length > 1 ? 'vidéos publiées' : 'vidéo publiée',
+              ar: projects.length > 1 ? 'أعمال منشورة' : 'عمل منشور',
+            })}
           </div>
         </header>
 
         {/* Active Theater / Best One Stage */}
         <section className="mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-5 sm:p-8">
-            <div className="lg:col-span-7 flex justify-center bg-[#09090B] rounded-md p-3 sm:p-5 border border-[var(--border-subtle)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-8">
+            <div className="lg:col-span-7 flex justify-center bg-[#09090B] rounded-lg p-3 sm:p-5 border border-[var(--border-subtle)]">
               <VideoPlayer
                 key={activeVideo.id}
                 provider={activeVideo.videoProvider}
@@ -89,7 +98,6 @@ export function FolderView({
 
             <div className="lg:col-span-5 flex flex-col justify-between">
               <div>
-                {/* Best One badge strictly separate above title */}
                 {activeVideo.id === bestOne.id && (
                   <div className="mb-3">
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-[0.12em] border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] backdrop-blur-md text-[var(--accent)]">
@@ -111,29 +119,31 @@ export function FolderView({
                 <dl className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)] text-xs mb-6">
                   <div className="py-2.5 flex justify-between gap-4">
                     <dt className="text-[var(--text-muted)]">
-                      {locale === 'fr' ? 'Client' : 'Client'}
+                      {pickByLocale(locale, { en: 'Client', fr: 'Client', ar: 'العميل' })}
                     </dt>
-                    <dd className="text-[var(--text-primary)] font-medium text-right">
+                    <dd className="text-[var(--text-primary)] font-medium text-end">
                       {activeVideo.client || folderName}
                     </dd>
                   </div>
                   <div className="py-2.5 flex justify-between gap-4">
                     <dt className="text-[var(--text-muted)]">
-                      {locale === 'fr' ? 'Rôle' : 'Role'}
+                      {pickByLocale(locale, { en: 'Role', fr: 'Rôle', ar: 'الدور' })}
                     </dt>
-                    <dd className="text-[var(--text-primary)] font-medium text-right">
-                      {activeVideo.role[locale] || activeVideo.role.en}
+                    <dd className="text-[var(--text-primary)] font-medium text-end">
+                      {getLocalizedText(activeVideo.role, locale)}
                     </dd>
                   </div>
                   <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-[var(--text-muted)]">Format</dt>
-                    <dd className="text-[var(--text-primary)] font-medium text-right">
+                    <dt className="text-[var(--text-muted)]">
+                      {pickByLocale(locale, { en: 'Format', fr: 'Format', ar: 'المقاس' })}
+                    </dt>
+                    <dd dir="ltr" className="text-[var(--text-primary)] font-medium text-end">
                       {activeVideo.format || activeVideo.aspectRatio}
                     </dd>
                   </div>
                   <div className="py-2.5 flex justify-between gap-4">
                     <dt className="text-[var(--text-muted)]">
-                      {locale === 'fr' ? 'Année' : 'Year'}
+                      {pickByLocale(locale, { en: 'Year', fr: 'Année', ar: 'السنة' })}
                     </dt>
                     <dd className="text-[var(--text-primary)] font-medium tabular-nums">
                       {activeVideo.year}
@@ -149,18 +159,28 @@ export function FolderView({
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" />
-                      <span>{locale === 'fr' ? 'Revenir à Best One' : 'Back to Best One'}</span>
+                      <span>
+                        {pickByLocale(locale, {
+                          en: 'Back to Best One',
+                          fr: 'Revenir à Best One',
+                          ar: 'العودة إلى العمل الأبرز',
+                        })}
+                      </span>
                     </button>
                   )}
 
                   <Link
                     href={`/${locale}/work/${activeVideo.slug}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors"
+                    className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] transition-colors"
                   >
                     <span>
-                      {locale === 'fr' ? 'Ouvrir la fiche complète' : 'Open Full Case Study'}
+                      {pickByLocale(locale, {
+                        en: 'Open Full Case Study',
+                        fr: 'Ouvrir la fiche complète',
+                        ar: 'فتح دراسة الحالة الكاملة',
+                      })}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                   </Link>
                 </div>
               </div>
@@ -173,7 +193,11 @@ export function FolderView({
           <section className="pt-10 border-t border-[var(--border-subtle)]">
             <div className="flex items-baseline justify-between mb-8">
               <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-                {locale === 'fr' ? 'Autres vidéos du dossier' : 'More in this folder'}
+                {pickByLocale(locale, {
+                  en: 'More in this folder',
+                  fr: 'Autres vidéos du dossier',
+                  ar: 'أعمال أخرى في هذا المجلد',
+                })}
               </h3>
               <span className="text-xs text-[var(--text-muted)] tabular-nums">
                 {remainingVideos.length}

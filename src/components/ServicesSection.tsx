@@ -3,6 +3,7 @@
 import React from 'react';
 import { Locale, Service } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
+import { getLocalizedList, getLocalizedText, pickByLocale } from '@/lib/translations-helpers';
 import { Reveal } from './Reveal';
 import { ArrowUpRight, Check } from 'lucide-react';
 
@@ -36,7 +37,11 @@ export function ServicesSection({ locale, services, onSelectService }: ServicesS
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
             <div>
               <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2">
-                {locale === 'fr' ? 'Prestations' : 'Capabilities'}
+                {pickByLocale(locale, {
+                  en: 'Capabilities',
+                  fr: 'Prestations',
+                  ar: 'القدرات الإنتاجية',
+                })}
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
                 {t.sectionTitle}
@@ -51,11 +56,11 @@ export function ServicesSection({ locale, services, onSelectService }: ServicesS
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {visibleServices.map((service, idx) => {
             const num = String(service.order || idx + 1).padStart(2, '0');
-            const title = service.title[locale] || service.title.en;
-            const tagline = service.tagline?.[locale] || service.tagline?.en;
-            const description = service.description?.[locale] || service.description?.en;
-            const highlight = service.highlight?.[locale] || service.highlight?.en;
-            const deliverables = (service.deliverables?.[locale] || []).slice(0, 4);
+            const title = getLocalizedText(service.title, locale);
+            const tagline = getLocalizedText(service.tagline, locale);
+            const description = getLocalizedText(service.description, locale);
+            const highlight = getLocalizedText(service.highlight, locale);
+            const deliverables = getLocalizedList(service.deliverables, locale).slice(0, 4);
 
             return (
               <Reveal key={service.id} delayMs={Math.min(idx * 60, 180)}>
@@ -66,7 +71,7 @@ export function ServicesSection({ locale, services, onSelectService }: ServicesS
                         {num}
                       </span>
                       {highlight && (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wide border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] backdrop-blur-md text-[var(--accent)] truncate max-w-[240px]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wide border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] backdrop-blur-md text-[var(--accent)] truncate max-w-[260px]">
                           {highlight}
                         </span>
                       )}
@@ -109,6 +114,7 @@ export function ServicesSection({ locale, services, onSelectService }: ServicesS
                         {service.tools.slice(0, 3).map((tool) => (
                           <span
                             key={tool}
+                            dir="ltr"
                             className="px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
                           >
                             {tool}
@@ -120,10 +126,10 @@ export function ServicesSection({ locale, services, onSelectService }: ServicesS
                     <button
                       type="button"
                       onClick={() => handleInquireService(title)}
-                      className="min-h-[40px] px-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] hover:border-[var(--accent-border)] text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 transition-colors cursor-pointer ml-auto"
+                      className="min-h-[40px] px-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] hover:border-[var(--accent-border)] text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 transition-colors cursor-pointer ms-auto"
                     >
                       <span>{t.bookService}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                     </button>
                   </div>
                 </article>

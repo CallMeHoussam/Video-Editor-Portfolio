@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Locale, Project } from '@/types/portfolio';
+import { getLocalizedText, pickByLocale } from '@/lib/translations-helpers';
 import { VideoThumbnail } from './VideoThumbnail';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -31,8 +32,8 @@ export function ProjectCard({
       '4:5': 'aspect-[4/5]',
     }[project.aspectRatio || '16:9'] || 'aspect-video';
 
-  const title = project.title[locale] || project.title.en;
-  const role = project.role[locale] || project.role.en;
+  const title = getLocalizedText(project.title, locale);
+  const role = getLocalizedText(project.role, locale);
 
   const handleFrameClick = (e: React.MouseEvent) => {
     if (onQuickWatch) {
@@ -47,7 +48,7 @@ export function ProjectCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Pure Video Thumbnail Container (carries 100% of color weight) */}
+      {/* Pure Video Thumbnail Container (lazy below the fold) */}
       <Link
         href={`/${locale}/work/${project.slug}`}
         onClick={handleFrameClick}
@@ -76,7 +77,7 @@ export function ProjectCard({
 
           <Link
             href={`/${locale}/work/${project.slug}`}
-            className="font-display text-[15px] sm:text-base font-medium leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 block"
+            className="font-display text-[15px] sm:text-base font-medium leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 block text-start"
           >
             {title}
           </Link>
@@ -87,10 +88,14 @@ export function ProjectCard({
           <Link
             href={`/${locale}/work/${project.slug}`}
             className="inline-flex items-center gap-0.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors"
-            title={locale === 'fr' ? 'Étude de cas' : 'Case Study'}
+            title={pickByLocale(locale, {
+              en: 'Case Study',
+              fr: 'Étude de cas',
+              ar: 'دراسة الحالة',
+            })}
           >
-            <span>{project.aspectRatio || '16:9'}</span>
-            <ArrowUpRight className="w-3 h-3" />
+            <span dir="ltr">{project.aspectRatio || '16:9'}</span>
+            <ArrowUpRight className="w-3 h-3 rtl:-scale-x-100" />
           </Link>
         </div>
       </div>

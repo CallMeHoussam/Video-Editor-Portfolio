@@ -1,25 +1,15 @@
 import type { Metadata } from 'next';
-import { Syne, Plus_Jakarta_Sans } from 'next/font/google';
-import './globals.css';
+import { notFound } from 'next/navigation';
+import '../globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { getPortfolioDataAsync, selectSiteSettings } from '@/lib/cms-store';
+import { getCachedPortfolioData, selectSiteSettings } from '@/lib/cms-store';
+import { fontVariablesClassName } from '@/lib/fonts';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
-const syne = Syne({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-syne',
-  display: 'swap',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
+export function generateStaticParams() {
+  return [{ lang: 'en' }, { lang: 'fr' }, { lang: 'ar' }];
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://evoless.com'),
@@ -39,13 +29,15 @@ export const metadata: Metadata = {
     'Evoless',
     'Houssam Elmsafer',
     'Casablanca',
+    'مونتير فيديو',
+    'موشن جرافيك',
   ],
   authors: [{ name: 'Houssam Elmsafer (Evoless)', url: 'https://evoless.com' }],
   creator: 'Houssam Elmsafer',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    alternateLocale: 'fr_FR',
+    alternateLocale: ['fr_FR', 'ar_AR'],
     url: 'https://evoless.com',
     siteName: 'Evoless',
     title: 'Evoless — Video Editor & Motion Designer',
@@ -71,22 +63,34 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default async function LocalizedRootLayout({
   children,
+  params,
 }: Readonly<{
   children: React.ReactNode;
+  params: Promise<{ lang: string }>;
 }>) {
-  const data = await getPortfolioDataAsync();
+  const { lang } = await params;
+
+  if (lang !== 'en' && lang !== 'fr' && lang !== 'ar') {
+    notFound();
+  }
+
+  const data = await getCachedPortfolioData();
   const settings = selectSiteSettings(data);
   const defaultTheme: 'dark' | 'light' = settings?.defaultTheme === 'light' ? 'light' : 'dark';
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
   return (
     <html
-      lang="en"
+      lang={lang}
+      dir={dir}
       suppressHydrationWarning
-      className={`${syne.variable} ${plusJakarta.variable} ${defaultTheme}`}
+      className={`${fontVariablesClassName} ${defaultTheme}`}
     >
       <head>
+        <link rel="preconnect" href="https://drive.google.com" />
+        <link rel="preconnect" href="https://lh3.googleusercontent.com" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){

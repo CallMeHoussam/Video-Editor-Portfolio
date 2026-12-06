@@ -1,17 +1,19 @@
-export type Locale = 'en' | 'fr';
-export type ExtendedLocale = 'en' | 'fr' | 'ary';
+export type Locale = 'en' | 'fr' | 'ar';
+export type ExtendedLocale = 'en' | 'fr' | 'ar' | 'ary';
 
 export type VideoProvider = 'r2' | 'bunny' | 'vimeo' | 'youtube' | 'googledrive' | 'direct' | 'placeholder';
 
 export interface LocalizedString {
   en: string;
   fr: string;
+  ar?: string;
   ary?: string; // Prepared for Moroccan Darija (الدارجة المغربية)
 }
 
 export interface LocalizedList {
   en: string[];
   fr: string[];
+  ar?: string[];
   ary?: string[]; // Prepared for Moroccan Darija
 }
 

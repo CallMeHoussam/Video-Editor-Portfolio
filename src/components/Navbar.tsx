@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Locale, SiteSettings } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
+import { pickByLocale } from '@/lib/translations-helpers';
 import { useTheme } from './ThemeProvider';
 import { Moon, Sun, Menu, X, ArrowUpRight } from 'lucide-react';
 
@@ -20,6 +21,12 @@ export function Navbar({ locale, settings }: NavbarProps) {
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Sync document lang & RTL/LTR direction dynamically on client-side navigation between locales
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [locale]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,7 +52,7 @@ export function Navbar({ locale, settings }: NavbarProps) {
     if (!pathname) return `/${targetLocale}`;
     const segments = pathname.split('/').filter(Boolean);
     if (segments.length === 0) return `/${targetLocale}`;
-    if (segments[0] === 'en' || segments[0] === 'fr') {
+    if (segments[0] === 'en' || segments[0] === 'fr' || segments[0] === 'ar') {
       segments[0] = targetLocale;
       return `/${segments.join('/')}`;
     }
@@ -62,8 +69,9 @@ export function Navbar({ locale, settings }: NavbarProps) {
   };
 
   const cvHref =
-    settings?.cvFiles?.[locale] ||
-    (locale === 'fr' ? '/files/cv/Houssam_CV_FRA.pdf' : '/files/cv/Houssam_CV_ENG.pdf');
+    locale === 'fr'
+      ? settings?.cvFiles?.fr || '/files/cv/Houssam_CV_FRA.pdf'
+      : settings?.cvFiles?.en || '/files/cv/Houssam_CV_ENG.pdf';
   const cvFileName = locale === 'fr' ? 'Houssam_CV_FR.pdf' : 'Houssam_CV_ENG.pdf';
 
   const navLinks = [
@@ -75,28 +83,36 @@ export function Navbar({ locale, settings }: NavbarProps) {
 
   const whatsappStarter =
     settings?.whatsappStarterMessage?.[locale] ||
-    (locale === 'fr'
-      ? "Bonjour Houssam, j'aimerais échanger avec vous au sujet d'un projet de montage vidéo."
-      : "Hi Houssam, I'd like to discuss a video editing project.");
+    pickByLocale(locale, {
+      en: "Hi Houssam, I'd like to discuss a video editing project.",
+      fr: "Bonjour Houssam, j'aimerais échanger avec vous au sujet d'un projet de montage vidéo.",
+      ar: 'مرحباً حسام، أود التحدث معك بخصوص مشروع مونتاج فيديو.',
+    });
 
   const whatsappUrl = settings?.whatsappNumber
     ? `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(whatsappStarter)}`
     : `/${locale}#contact`;
 
+  const localeOptions: { code: Locale; label: string; fullLabel: string }[] = [
+    { code: 'en', label: 'EN', fullLabel: 'English' },
+    { code: 'fr', label: 'FR', fullLabel: 'Français' },
+    { code: 'ar', label: 'عربي', fullLabel: 'العربية' },
+  ];
+
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         isScrolled
           ? 'py-2.5 glass-nav'
           : 'py-4 sm:py-5 bg-gradient-to-b from-[var(--bg-primary)]/85 to-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
-        {/* Clean Editorial Wordmark (No Purple Dot) */}
+        {/* Clean Editorial Wordmark */}
         <Link
           href={`/${locale}`}
           onClick={handleLogoClick}
-          className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] rounded-md px-1"
+          className="inline-flex items-center gap-2.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] rounded-md px-1 shrink-0"
           aria-label={isScrolled ? 'Return to top' : 'Evoless Homepage'}
         >
           <span className="font-display text-xl sm:text-[22px] font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
@@ -124,29 +140,22 @@ export function Navbar({ locale, settings }: NavbarProps) {
         </nav>
 
         {/* Utility & Action Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Language Pill */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Language Pill: EN | FR | عربي */}
           <div className="hidden sm:flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-glass)] backdrop-blur-md p-0.5 text-[11px] font-medium">
-            <Link
-              href={getOppositeLocaleHref('en')}
-              className={`px-2.5 py-1.5 rounded-full transition-colors ${
-                locale === 'en'
-                  ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              EN
-            </Link>
-            <Link
-              href={getOppositeLocaleHref('fr')}
-              className={`px-2.5 py-1.5 rounded-full transition-colors ${
-                locale === 'fr'
-                  ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              FR
-            </Link>
+            {localeOptions.map((opt) => (
+              <Link
+                key={opt.code}
+                href={getOppositeLocaleHref(opt.code)}
+                className={`px-2.5 py-1.5 rounded-full transition-colors ${
+                  locale === opt.code
+                    ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {opt.label}
+              </Link>
+            ))}
           </div>
 
           <a
@@ -173,8 +182,14 @@ export function Navbar({ locale, settings }: NavbarProps) {
             href={`/${locale}#contact`}
             className="hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-full bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover-bg)] text-xs font-semibold transition-colors"
           >
-            <span>{locale === 'fr' ? 'Discuter' : "Let's Talk"}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>
+              {pickByLocale(locale, {
+                en: "Let's Talk",
+                fr: 'Discuter',
+                ar: 'ابدأ الآن',
+              })}
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
           </Link>
 
           <button
@@ -201,36 +216,28 @@ export function Navbar({ locale, settings }: NavbarProps) {
                 className="min-h-[52px] flex items-center justify-between font-display text-xl font-medium text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
               >
                 <span>{link.label}</span>
-                <ArrowUpRight className="w-4 h-4 text-[var(--text-muted)]" />
+                <ArrowUpRight className="w-4 h-4 text-[var(--text-muted)] rtl:-scale-x-100" />
               </Link>
             ))}
           </nav>
 
           <div className="flex flex-col gap-4 pt-4 border-t border-[var(--border-subtle)]">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs">
-                <Link
-                  href={getOppositeLocaleHref('en')}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`min-h-[38px] px-4 flex items-center rounded-full ${
-                    locale === 'en'
-                      ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
-                      : 'text-[var(--text-muted)]'
-                  }`}
-                >
-                  English
-                </Link>
-                <Link
-                  href={getOppositeLocaleHref('fr')}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`min-h-[38px] px-4 flex items-center rounded-full ${
-                    locale === 'fr'
-                      ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
-                      : 'text-[var(--text-muted)]'
-                  }`}
-                >
-                  Français
-                </Link>
+                {localeOptions.map((opt) => (
+                  <Link
+                    key={opt.code}
+                    href={getOppositeLocaleHref(opt.code)}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`min-h-[38px] px-3.5 flex items-center rounded-full ${
+                      locale === opt.code
+                        ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
+                        : 'text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {opt.fullLabel}
+                  </Link>
+                ))}
               </div>
 
               <a
@@ -250,8 +257,14 @@ export function Navbar({ locale, settings }: NavbarProps) {
               rel="noopener noreferrer"
               className="min-h-[48px] w-full flex items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] text-[var(--cta-text)] text-sm font-semibold"
             >
-              <span>{locale === 'fr' ? 'Discuter sur WhatsApp' : 'Chat on WhatsApp'}</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span>
+                {pickByLocale(locale, {
+                  en: 'Chat on WhatsApp',
+                  fr: 'Discuter sur WhatsApp',
+                  ar: 'تواصل عبر واتساب',
+                })}
+              </span>
+              <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
             </a>
           </div>
         </div>
