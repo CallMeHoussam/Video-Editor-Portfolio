@@ -49,7 +49,7 @@ export function VideoThumbnail({
   return (
     <div
       onContextMenu={(e) => e.preventDefault()}
-      className={`relative w-full h-full overflow-hidden bg-[#0E0E12] select-none ${className}`}
+      className={`relative w-full h-full overflow-hidden bg-[#09090B] select-none ${className}`}
     >
       {hasImage ? (
         <img
@@ -63,19 +63,18 @@ export function VideoThumbnail({
           loading="lazy"
         />
       ) : (
-        /* Restrained editorial film slate when no image thumbnail exists */
-        <div className="relative w-full h-full flex flex-col justify-between p-5 bg-[#101015] text-[#F3F2EF]">
-          <div className="flex items-center justify-between text-[10px] tracking-[0.18em] uppercase text-[#767580]">
+        <div className="relative w-full h-full flex flex-col justify-between p-5 bg-[#111113] text-[#F4F4F5]">
+          <div className="flex items-center justify-between text-[10px] tracking-[0.18em] uppercase text-[#71717A]">
             <span>{folderName || 'Evoless'}</span>
           </div>
 
           <div className="my-auto text-center px-3">
-            <p className="font-display text-sm sm:text-base font-medium leading-snug line-clamp-3 text-[#F3F2EF]">
+            <p className="font-display text-sm sm:text-base font-medium leading-snug line-clamp-3 text-[#F4F4F5]">
               {title}
             </p>
           </div>
 
-          <div className="h-px w-full bg-white/10" />
+          <div className="h-px w-full bg-white/[0.08]" />
         </div>
       )}
 
@@ -97,14 +96,14 @@ export function VideoThumbnail({
         />
       )}
 
-      {/* Subtle bottom vignette for crisp frame edge separation */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+      {/* Controlled subtle edge vignette */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10 pointer-events-none" />
 
-      {/* Minimal play indicator centered cleanly over frame */}
+      {/* Glassmorphic high-contrast play control */}
       {showPlayButton && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="w-11 h-11 rounded-full bg-[#09090B]/70 border border-white/25 text-white flex items-center justify-center backdrop-blur-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110">
-            <Play className="w-4 h-4 ml-0.5 fill-white" />
+          <div className="w-12 h-12 rounded-full bg-[#09090B]/70 border border-white/25 text-[#F4F4F5] flex items-center justify-center backdrop-blur-md shadow-lg transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:bg-[#F4F4F5] group-hover:text-[#09090B] group-hover:border-[#F4F4F5]">
+            <Play className="w-4 h-4 ml-0.5 fill-current" />
           </div>
         </div>
       )}

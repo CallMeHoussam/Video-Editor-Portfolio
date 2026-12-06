@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Locale, Project, SiteSettings } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
 import { VideoPlayer } from './VideoPlayer';
 import { VideoThumbnail } from './VideoThumbnail';
-import { Play, X, ArrowUpRight } from 'lucide-react';
+import { Play, X, ArrowUpRight, ArrowDown } from 'lucide-react';
 
 interface CinematicHeroProps {
   locale: Locale;
@@ -17,7 +17,8 @@ interface CinematicHeroProps {
 export function CinematicHero({ locale, settings, featuredProjects = [] }: CinematicHeroProps) {
   const t = translations[locale].hero;
   const [activeIndex, setActiveIndex] = useState(0);
-  const [theaterOpen, setTheaterOpen] = useState(false);
+  const [activeLightboxProject, setActiveLightboxProject] = useState<Project | null>(null);
+  const [showreelOpen, setShowreelOpen] = useState(false);
 
   const hasCustomShowreel = Boolean(
     settings.showreel?.enabled &&
@@ -25,88 +26,165 @@ export function CinematicHero({ locale, settings, featuredProjects = [] }: Cinem
       settings.showreel?.provider !== 'placeholder'
   );
 
-  // Build showcase items from real published projects (never invented data)
-  const showcaseProjects = [
-    ...featuredProjects.filter((p) => p.featured),
-    ...featuredProjects.filter((p) => !p.featured),
-  ].slice(0, 3);
+  // Pick diverse flagship cuts across featured projects
+  const featuredList = featuredProjects.filter((p) => p.featured);
+  const pool = featuredList.length >= 3 ? featuredList : [...featuredList, ...featuredProjects.filter((p) => !p.featured)];
+
+  const showcaseProjects: Project[] = [];
+  const usedIds = new Set<string>();
+  const usedCats = new Set<string>();
+
+  for (const p of pool) {
+    const primaryCat = p.categories?.[0] || 'other';
+    if (!usedIds.has(p.id) && !usedCats.has(primaryCat)) {
+      showcaseProjects.push(p);
+      usedIds.add(p.id);
+      usedCats.add(primaryCat);
+    }
+    if (showcaseProjects.length >= 3) break;
+  }
+  for (const p of pool) {
+    if (showcaseProjects.length >= 3) break;
+    if (!usedIds.has(p.id)) {
+      showcaseProjects.push(p);
+      usedIds.add(p.id);
+    }
+  }
 
   const activeProject = showcaseProjects[activeIndex] || showcaseProjects[0] || null;
   const headline = settings.heroHeadline?.[locale]?.trim() || t.headline;
   const subheadline = settings.heroSubheadline?.[locale]?.trim() || t.subheadline;
-  const availabilityText = settings.availableBadge?.[locale]?.trim() || '';
+  const availabilityText = settings.availableBadge?.[locale]?.trim() || t.availableBadge;
+
+  useEffect(() => {
+    const isModalOpen = Boolean(activeLightboxProject || showreelOpen);
+    if (!isModalOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveLightboxProject(null);
+        setShowreelOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeLightboxProject, showreelOpen]);
 
   return (
     <section
       id="top"
-      className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 lg:pt-40 lg:pb-32 overflow-hidden"
+      className="relative pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-          {/* Left Editorial Identity */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Value Proposition & CRO Anchors */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-[0.14em] uppercase text-[var(--text-muted)] mb-6">
-              <span>{settings.editorName}</span>
-              <span>·</span>
+            {/* Restrained Glass Availability Pill */}
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-md text-[11px] font-medium tracking-[0.06em] text-[var(--text-secondary)] mb-6">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+              <span className="text-[var(--text-primary)]">{availabilityText}</span>
+              <span className="text-[var(--border-strong)]">·</span>
               <span>{settings.location}</span>
-              {availabilityText && (
-                <>
-                  <span>·</span>
-                  <span className="text-[var(--accent)] font-medium">{availabilityText}</span>
-                </>
-              )}
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)] mb-6">
+            <h1 className="font-display text-[2.25rem] sm:text-5xl lg:text-[3.25rem] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)] mb-5">
               {headline}
             </h1>
 
-            <p className="text-base sm:text-[17px] text-[var(--text-secondary)] leading-relaxed max-w-md mb-9">
+            <p className="text-base sm:text-[17px] text-[var(--text-secondary)] leading-relaxed max-w-md mb-8">
               {subheadline}
             </p>
 
-            {/* Minimal, restrained CTAs */}
-            <div className="flex flex-wrap items-center gap-4">
+            {/* Primary & Secondary CTAs (44px+ touch targets) */}
+            <div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
               <Link
                 href={`/${locale}#work`}
-                className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover-bg)] text-sm font-medium transition-colors"
+                className="min-h-[48px] px-6 py-3 rounded-full bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover-bg)] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors flex-1 sm:flex-initial"
               >
-                {t.exploreWork}
+                <span>{t.exploreWork}</span>
+                <ArrowDown className="w-4 h-4" />
               </Link>
 
               {hasCustomShowreel ? (
                 <button
                   type="button"
-                  onClick={() => setTheaterOpen(true)}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors cursor-pointer"
+                  onClick={() => setShowreelOpen(true)}
+                  className="min-h-[48px] px-5 py-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/70 backdrop-blur-md text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer flex-1 sm:flex-initial"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>{t.watchShowreel}</span>
                 </button>
+              ) : activeProject ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveLightboxProject(activeProject)}
+                  className="min-h-[48px] px-5 py-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/70 backdrop-blur-md text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer flex-1 sm:flex-initial"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{locale === 'fr' ? 'Lancer un aperçu' : 'Play Flagship Cut'}</span>
+                </button>
               ) : (
                 <Link
                   href={`/${locale}#contact`}
-                  className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                  className="min-h-[48px] px-5 py-3 rounded-full border border-[var(--border-strong)] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <span>{t.talkCta}</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
               )}
             </div>
+
+            {/* Quiet Track Record Anchor Row */}
+            <div className="mt-9 pt-6 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-5 w-full max-w-md text-xs">
+              <div>
+                <span className="block font-display text-lg sm:text-xl font-semibold text-[var(--text-primary)] tabular-nums">
+                  100k+
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {locale === 'fr' ? 'Vues organiques' : 'Organic Launch Views'}
+                </span>
+              </div>
+              <div>
+                <span className="block font-display text-lg sm:text-xl font-semibold text-[var(--text-primary)] tabular-nums">
+                  5
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {locale === 'fr' ? 'Formats maîtrisés' : 'Core Pillars'}
+                </span>
+              </div>
+              <div>
+                <span className="block font-display text-lg sm:text-xl font-semibold text-[var(--text-primary)] tabular-nums">
+                  24h
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  {locale === 'fr' ? 'Réponse & devis' : 'Fast Turnaround'}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Composed Film Preview Frame */}
+          {/* Right Instant Playable Flagship Preview Card */}
           <div className="lg:col-span-7">
             {activeProject ? (
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-4 sm:p-5">
-                {/* Main Preview Frame honoring true project aspect ratio */}
-                <div className="sm:col-span-7 flex items-center justify-center bg-[#09090B] rounded-md overflow-hidden border border-[var(--border-subtle)]">
-                  <Link
-                    href={`/${locale}/work/${activeProject.slug}`}
-                    className={`group relative block w-full overflow-hidden ${
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 sm:p-5">
+                {/* Instant Playable Frame honoring true project aspect ratio */}
+                <div className="sm:col-span-7 flex items-center justify-center bg-[#09090B] rounded-lg overflow-hidden border border-[var(--border-subtle)] p-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveLightboxProject(activeProject)}
+                    aria-label={`Play ${activeProject.title[locale] || activeProject.title.en}`}
+                    className={`group relative block w-full overflow-hidden rounded-md cursor-pointer ${
                       activeProject.aspectRatio === '9:16'
-                        ? 'aspect-[9/16] max-h-[430px] max-w-[242px] mx-auto'
+                        ? 'aspect-[9/16] max-h-[410px] max-w-[231px] mx-auto'
                         : activeProject.aspectRatio === '4:5'
-                          ? 'aspect-[4/5] max-h-[420px] max-w-[336px] mx-auto'
+                          ? 'aspect-[4/5] max-h-[400px] max-w-[320px] mx-auto'
                           : 'aspect-video'
                     }`}
                   >
@@ -116,17 +194,22 @@ export function CinematicHero({ locale, settings, featuredProjects = [] }: Cinem
                       title={activeProject.title[locale] || activeProject.title.en}
                       aspectRatio={activeProject.aspectRatio}
                     />
-                  </Link>
+                  </button>
                 </div>
 
-                {/* Curated Cut Switcher */}
+                {/* Flagship Cut Switcher */}
                 <div className="sm:col-span-5 flex flex-col justify-between gap-4 py-1">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-3">
-                      {locale === 'fr' ? 'Aperçu des réalisations' : 'Selected Cuts'}
-                    </p>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                        {locale === 'fr' ? 'Sélection Phare' : 'Flagship Cuts'}
+                      </p>
+                      <span className="text-[10px] font-mono uppercase tracking-[0.1em] px-2 py-0.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] text-[var(--accent)]">
+                        Best One
+                      </span>
+                    </div>
 
-                    <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
+                    <div className="flex flex-col gap-1.5">
                       {showcaseProjects.map((project, idx) => {
                         const isSelected = idx === activeIndex;
                         const projTitle = project.title[locale] || project.title.en;
@@ -135,10 +218,10 @@ export function CinematicHero({ locale, settings, featuredProjects = [] }: Cinem
                             key={project.id}
                             type="button"
                             onClick={() => setActiveIndex(idx)}
-                            className={`w-full text-left py-3 px-2 transition-colors flex items-start justify-between gap-2 cursor-pointer ${
+                            className={`w-full min-h-[56px] text-left p-3 rounded-lg border transition-all flex items-start justify-between gap-2.5 cursor-pointer ${
                               isSelected
-                                ? 'text-[var(--text-primary)] bg-[var(--bg-surface-elevated)]'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                ? 'border-[var(--accent-border)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]'
+                                : 'border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface-elevated)]/50 text-[var(--text-secondary)]'
                             }`}
                           >
                             <div className="min-w-0">
@@ -149,32 +232,47 @@ export function CinematicHero({ locale, settings, featuredProjects = [] }: Cinem
                                 {projTitle}
                               </span>
                             </div>
-                            {isSelected && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-2 shrink-0" />
-                            )}
+                            <span
+                              className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${
+                                isSelected
+                                  ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold'
+                                  : 'text-[var(--text-muted)]'
+                              }`}
+                            >
+                              {isSelected ? 'Live' : 'Select'}
+                            </span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-xs text-[var(--text-muted)] truncate pr-2">
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)]">
+                    <span className="text-xs text-[var(--text-muted)] truncate">
                       {activeProject.client}
                     </span>
-                    <Link
-                      href={`/${locale}/work/${activeProject.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)] shrink-0 transition-colors"
-                    >
-                      <span>{locale === 'fr' ? 'Regarder' : 'Watch'}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveLightboxProject(activeProject)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+                      >
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>{locale === 'fr' ? 'Lire' : 'Play'}</span>
+                      </button>
+                      <Link
+                        href={`/${locale}/work/${activeProject.slug}`}
+                        className="inline-flex items-center gap-0.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      >
+                        <span>{locale === 'fr' ? 'Fiche' : 'Details'}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
             ) : (
-              /* Fallback Showreel Frame when no projects are published yet */
-              <div className="rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <div className="rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                 <VideoPlayer
                   provider={settings.showreel?.provider || 'placeholder'}
                   url={settings.showreel?.videoUrl || ''}
@@ -190,37 +288,86 @@ export function CinematicHero({ locale, settings, featuredProjects = [] }: Cinem
         </div>
       </div>
 
-      {/* Inline Distraction-Free Showreel Theater Modal */}
-      {theaterOpen && hasCustomShowreel && (
+      {/* Inline Cinema Lightbox Modal for Flagship Cuts or Showreel */}
+      {(activeLightboxProject || (showreelOpen && hasCustomShowreel)) && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-black/90 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#09090B]/92 backdrop-blur-md animate-fade-in"
           role="dialog"
           aria-modal="true"
-          aria-label={t.showreelTitle}
+          aria-label={
+            activeLightboxProject
+              ? activeLightboxProject.title[locale] || activeLightboxProject.title.en
+              : t.showreelTitle
+          }
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setActiveLightboxProject(null);
+              setShowreelOpen(false);
+            }
+          }}
         >
-          <div className="w-full max-w-5xl">
-            <div className="flex items-center justify-between mb-3 text-[#F3F2EF]">
-              <span className="text-xs uppercase tracking-[0.14em] text-[#A1A0AA]">
-                {settings.showreel?.title?.[locale] || t.showreelTitle}
-              </span>
-              <button
-                type="button"
-                onClick={() => setTheaterOpen(false)}
-                aria-label="Close showreel"
-                className="p-2 rounded-full border border-white/15 hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+          <div className="w-full max-w-4xl flex flex-col gap-3 max-h-[94dvh]">
+            <div className="flex items-center justify-between gap-4 text-[#F4F4F5]">
+              <div className="min-w-0">
+                <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#A1A1AA]">
+                  {activeLightboxProject
+                    ? `${activeLightboxProject.client} · ${activeLightboxProject.aspectRatio}`
+                    : settings.editorName}
+                </p>
+                <h3 className="font-display text-base sm:text-lg font-medium truncate">
+                  {activeLightboxProject
+                    ? activeLightboxProject.title[locale] || activeLightboxProject.title.en
+                    : settings.showreel?.title?.[locale] || t.showreelTitle}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2.5 shrink-0">
+                {activeLightboxProject && (
+                  <Link
+                    href={`/${locale}/work/${activeLightboxProject.slug}`}
+                    onClick={() => setActiveLightboxProject(null)}
+                    className="hidden sm:inline-flex items-center gap-1 min-h-[40px] px-3.5 rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md text-xs text-[#F4F4F5] hover:bg-white/10 transition-colors"
+                  >
+                    <span>{locale === 'fr' ? 'Étude de cas' : 'Case Study'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveLightboxProject(null);
+                    setShowreelOpen(false);
+                  }}
+                  aria-label="Close player"
+                  className="w-11 h-11 flex items-center justify-center rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <VideoPlayer
-              provider={settings.showreel.provider}
-              url={settings.showreel.videoUrl}
-              poster={settings.showreel.poster}
-              bunnyLibraryId={settings.showreel.bunnyLibraryId}
-              bunnyVideoId={settings.showreel.bunnyVideoId}
-              aspectRatio="16:9"
-              title={settings.showreel?.title?.[locale] || t.showreelTitle}
-            />
+
+            {activeLightboxProject ? (
+              <VideoPlayer
+                provider={activeLightboxProject.videoProvider}
+                url={activeLightboxProject.videoUrl}
+                poster={activeLightboxProject.thumbnail}
+                aspectRatio={activeLightboxProject.aspectRatio}
+                title={activeLightboxProject.title[locale] || activeLightboxProject.title.en}
+                r2Key={activeLightboxProject.r2Key}
+                bunnyLibraryId={activeLightboxProject.bunnyLibraryId}
+                bunnyVideoId={activeLightboxProject.bunnyVideoId}
+              />
+            ) : (
+              <VideoPlayer
+                provider={settings.showreel.provider}
+                url={settings.showreel.videoUrl}
+                poster={settings.showreel.poster}
+                bunnyLibraryId={settings.showreel.bunnyLibraryId}
+                bunnyVideoId={settings.showreel.bunnyVideoId}
+                aspectRatio="16:9"
+                title={settings.showreel?.title?.[locale] || t.showreelTitle}
+              />
+            )}
           </div>
         </div>
       )}

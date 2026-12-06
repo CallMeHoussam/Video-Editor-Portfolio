@@ -7,81 +7,84 @@
 
 @layer base {
   :root {
-    /* Studio Dark (Obsidian Film Matte) */
+    /* A24 / Apple Cinema Dark — Eye-Comfort Obsidian Charcoal */
     --bg-primary: #09090B;
     --bg-main: #09090B;
-    --bg-secondary: #0F0F12;
-    --bg-surface: #131317;
-    --bg-surface-elevated: #1A1A20;
-    --bg-surface-glass: rgba(13, 13, 16, 0.86);
+    --bg-secondary: #0D0D10;
+    --bg-surface: #111113;
+    --bg-surface-elevated: #18181B;
+    --bg-surface-glass: rgba(17, 17, 19, 0.78);
 
     --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.22);
-    --border-strong: rgba(255, 255, 255, 0.16);
+    --border-hover: rgba(255, 255, 255, 0.20);
+    --border-strong: rgba(255, 255, 255, 0.14);
 
-    --text-primary: #F3F2EF;
-    --text-main: #F3F2EF;
-    --text-secondary: #A1A0AA;
-    --text-muted: #767580;
-    --text-dim: #52515A;
+    --text-primary: #F4F4F5;
+    --text-main: #F4F4F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+    --text-dim: #52525B;
 
-    /* Restrained studio violet accent (used sparingly) */
-    --accent: #8B74FF;
-    --accent-purple: #8B74FF;
-    --accent-purple-glow: rgba(139, 116, 255, 0.14);
-    --accent-lavender: #B8A9FF;
-    --accent-purple-active: #765CF0;
-    --accent-badge-bg: rgba(139, 116, 255, 0.10);
+    /* Cohesive Warm Champagne & Crisp White Highlight System */
+    --accent: #E6D2AF;
+    --accent-purple: #E6D2AF;
+    --accent-purple-glow: rgba(230, 210, 175, 0.14);
+    --accent-lavender: #F2E4CB;
+    --accent-purple-active: #D4B98C;
+    --accent-badge-bg: rgba(230, 210, 175, 0.10);
+    --accent-border: rgba(230, 210, 175, 0.28);
 
-    --cta-bg: #F3F2EF;
+    --cta-bg: #F4F4F5;
     --cta-text: #09090B;
-    --cta-hover-bg: #E4E2DD;
+    --cta-hover-bg: #FFFFFF;
 
-    --nav-glass: rgba(9, 9, 11, 0.84);
-    --card-gradient: #131317;
-    --card-hover-gradient: #18181D;
+    --nav-glass: rgba(9, 9, 11, 0.78);
+    --card-gradient: #111113;
+    --card-hover-gradient: #18181B;
   }
 
   html.light,
   [data-theme="light"] {
-    /* Paper Light (Warm Archival Stone) */
+    /* Archival Daylight Mode */
     --bg-primary: #F8F7F4;
     --bg-main: #F8F7F4;
-    --bg-secondary: #F0EEE9;
+    --bg-secondary: #F1EFEA;
     --bg-surface: #FFFFFF;
-    --bg-surface-elevated: #ECE9E2;
-    --bg-surface-glass: rgba(248, 247, 244, 0.90);
+    --bg-surface-elevated: #E9E6DF;
+    --bg-surface-glass: rgba(248, 247, 244, 0.88);
 
-    --border-subtle: rgba(18, 18, 22, 0.09);
-    --border-hover: rgba(18, 18, 22, 0.25);
-    --border-strong: rgba(18, 18, 22, 0.16);
+    --border-subtle: rgba(24, 24, 27, 0.09);
+    --border-hover: rgba(24, 24, 27, 0.24);
+    --border-strong: rgba(24, 24, 27, 0.15);
 
-    --text-primary: #141417;
-    --text-main: #141417;
-    --text-secondary: #4E4D56;
-    --text-muted: #6E6D77;
-    --text-dim: #9A98A1;
+    --text-primary: #111113;
+    --text-main: #111113;
+    --text-secondary: #52525B;
+    --text-muted: #71717A;
+    --text-dim: #A1A1AA;
 
-    /* Deeper editorial violet for clear light-mode contrast */
-    --accent: #5B21B6;
-    --accent-purple: #6D28D9;
-    --accent-purple-glow: rgba(109, 40, 217, 0.10);
-    --accent-lavender: #6D28D9;
-    --accent-purple-active: #4C1D95;
-    --accent-badge-bg: rgba(109, 40, 217, 0.07);
+    /* High-contrast Burnished Champagne / Warm Bronze */
+    --accent: #856334;
+    --accent-purple: #856334;
+    --accent-purple-glow: rgba(133, 99, 52, 0.10);
+    --accent-lavender: #6E5027;
+    --accent-purple-active: #5A401E;
+    --accent-badge-bg: rgba(133, 99, 52, 0.08);
+    --accent-border: rgba(133, 99, 52, 0.24);
 
-    --cta-bg: #141417;
+    --cta-bg: #111113;
     --cta-text: #F8F7F4;
-    --cta-hover-bg: #27272C;
+    --cta-hover-bg: #27272A;
 
-    --nav-glass: rgba(248, 247, 244, 0.88);
+    --nav-glass: rgba(248, 247, 244, 0.86);
     --card-gradient: #FFFFFF;
-    --card-hover-gradient: #FAF9F6;
+    --card-hover-gradient: #F5F4F0;
   }
 
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: clip;
   }
 
   html.light,
@@ -94,7 +97,8 @@
     color: var(--text-primary);
     font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
@@ -108,8 +112,8 @@
   }
 
   ::selection {
-    background-color: var(--accent-purple);
-    color: #FFFFFF;
+    background-color: var(--accent);
+    color: #09090B;
   }
 }
 
@@ -143,19 +147,18 @@
   background: var(--text-muted);
 }
 
-/* Navigation glass strip */
+/* Glass navigation & studio surfaces */
 .glass-nav {
   background-color: var(--nav-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-subtle);
 }
 
-/* Quiet editorial surface card (zero neon glow) */
 .editorial-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-card:hover {
@@ -178,7 +181,7 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .no-scrollbar::-webkit-scrollbar {

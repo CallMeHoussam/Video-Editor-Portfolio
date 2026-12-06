@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Locale, Service } from '@/types/portfolio';
 import { translations } from '@/lib/translations';
 import { Reveal } from './Reveal';
-import { Plus, Minus, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 
 interface ServicesSectionProps {
   locale: Locale;
@@ -14,7 +14,6 @@ interface ServicesSectionProps {
 
 export function ServicesSection({ locale, services, onSelectService }: ServicesSectionProps) {
   const t = translations[locale].services;
-  const [openId, setOpenId] = useState<string | null>(services[0]?.id || null);
 
   const handleInquireService = (title: string) => {
     if (onSelectService) {
@@ -28,118 +27,110 @@ export function ServicesSection({ locale, services, onSelectService }: ServicesS
 
   if (services.length === 0) return null;
 
+  const visibleServices = services.slice(0, 4);
+
   return (
-    <section id="services" className="section-rule py-20 sm:py-28 bg-[var(--bg-secondary)]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+    <section id="services" className="section-rule py-16 sm:py-24 bg-[var(--bg-secondary)]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <Reveal>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Sticky Editorial Heading Column */}
-            <div className="lg:col-span-4 lg:sticky lg:top-24">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2">
-                {locale === 'fr' ? 'Prestations' : 'Craft'}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
+            <div>
+              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2">
+                {locale === 'fr' ? 'Prestations' : 'Capabilities'}
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] mb-3">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
                 {t.sectionTitle}
               </h2>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-sm">
-                {t.sectionSubtitle}
-              </p>
             </div>
-
-            {/* Clean Expandable Index Rows */}
-            <div className="lg:col-span-8 divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
-              {services.map((service, idx) => {
-                const isOpen = openId === service.id;
-                const num = String(service.order || idx + 1).padStart(2, '0');
-                const title = service.title[locale] || service.title.en;
-                const tagline = service.tagline?.[locale] || service.tagline?.en;
-                const description = service.description?.[locale] || service.description?.en;
-                const deliverables = service.deliverables?.[locale] || [];
-
-                return (
-                  <div key={service.id} className="py-6 sm:py-7">
-                    <button
-                      type="button"
-                      onClick={() => setOpenId(isOpen ? null : service.id)}
-                      aria-expanded={isOpen}
-                      className="w-full text-left flex items-start justify-between gap-6 group cursor-pointer"
-                    >
-                      <div className="flex items-baseline gap-4 sm:gap-6">
-                        <span className="font-mono text-xs tabular-nums text-[var(--text-muted)] shrink-0">
-                          {num}
-                        </span>
-                        <div>
-                          <h3 className="font-display text-xl sm:text-2xl font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
-                            {title}
-                          </h3>
-                          {tagline && (
-                            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                              {tagline}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <span className="p-1.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:border-[var(--border-hover)] transition-colors shrink-0 mt-1">
-                        {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                      </span>
-                    </button>
-
-                    {isOpen && (
-                      <div className="mt-5 pl-8 sm:pl-11 pr-2 animate-fade-in">
-                        {description && (
-                          <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-6 max-w-2xl">
-                            {description}
-                          </p>
-                        )}
-
-                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-4 border-t border-[var(--border-subtle)]">
-                          {deliverables.length > 0 && (
-                            <div className="sm:col-span-7">
-                              <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2.5">
-                                {t.deliverables}
-                              </p>
-                              <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--text-primary)]">
-                                {deliverables.map((del, dIdx) => (
-                                  <li key={dIdx} className="flex items-start gap-2">
-                                    <span className="text-[var(--accent)]">—</span>
-                                    <span>{del}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          <div className="sm:col-span-5 flex flex-col justify-between gap-4">
-                            {service.tools && service.tools.length > 0 && (
-                              <div>
-                                <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
-                                  {t.toolsUsed}
-                                </p>
-                                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                                  {service.tools.join(' · ')}
-                                </p>
-                              </div>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => handleInquireService(title)}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)] underline decoration-[var(--border-strong)] underline-offset-4 self-start transition-colors cursor-pointer"
-                            >
-                              <span>{t.bookService}</span>
-                              <ArrowUpRight className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-md">
+              {t.sectionSubtitle}
+            </p>
           </div>
         </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          {visibleServices.map((service, idx) => {
+            const num = String(service.order || idx + 1).padStart(2, '0');
+            const title = service.title[locale] || service.title.en;
+            const tagline = service.tagline?.[locale] || service.tagline?.en;
+            const description = service.description?.[locale] || service.description?.en;
+            const highlight = service.highlight?.[locale] || service.highlight?.en;
+            const deliverables = (service.deliverables?.[locale] || []).slice(0, 4);
+
+            return (
+              <Reveal key={service.id} delayMs={Math.min(idx * 60, 180)}>
+                <article className="h-full rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-elevated)] transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between gap-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                        {num}
+                      </span>
+                      {highlight && (
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wide border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] backdrop-blur-md text-[var(--accent)] truncate max-w-[240px]">
+                          {highlight}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.015em] text-[var(--text-primary)] mb-2">
+                      {title}
+                    </h3>
+
+                    {tagline && (
+                      <p className="text-sm font-medium text-[var(--text-primary)]/90 mb-2">
+                        {tagline}
+                      </p>
+                    )}
+
+                    {description && (
+                      <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
+                        {description}
+                      </p>
+                    )}
+
+                    {deliverables.length > 0 && (
+                      <ul className="space-y-2 pt-4 border-t border-[var(--border-subtle)]">
+                        {deliverables.map((del, dIdx) => (
+                          <li
+                            key={dIdx}
+                            className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)]"
+                          >
+                            <Check className="w-3.5 h-3.5 text-[var(--accent)] shrink-0 mt-0.5" />
+                            <span>{del}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+                    {service.tools && service.tools.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {service.tools.slice(0, 3).map((tool) => (
+                          <span
+                            key={tool}
+                            className="px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                          >
+                            {tool}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleInquireService(title)}
+                      className="min-h-[40px] px-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] hover:border-[var(--accent-border)] text-xs font-medium text-[var(--text-primary)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 transition-colors cursor-pointer ml-auto"
+                    >
+                      <span>{t.bookService}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

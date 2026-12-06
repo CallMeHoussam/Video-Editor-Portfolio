@@ -59,13 +59,164 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 const baseStore = JSON.parse(fs.readFileSync(LOCAL_STORE_PATH, 'utf-8'));
 
 // =====================================================================
-// 1. FOUR CLEAN CATEGORIES (CONTENT TYPES)
+// 1. FIVE ACTIVE PILLAR CATEGORIES (+ "ALL" TAB = 6 TOP-LEVEL TABS)
 // =====================================================================
 const CATEGORIES = [
   { id: 'e-commerce', slug: 'e-commerce', name: { en: 'E-commerce', fr: 'E-commerce' }, order: 1 },
   { id: 'educational', slug: 'educational', name: { en: 'Educational', fr: 'Éducatif' }, order: 2 },
-  { id: 'motion-graphics', slug: 'motion-graphics', name: { en: 'Motion Graphics', fr: 'Motion Design' }, order: 3 },
-  { id: 'shorts', slug: 'shorts', name: { en: 'Shorts', fr: 'Shorts' }, order: 4 },
+  { id: 'shorts', slug: 'shorts', name: { en: 'Shorts', fr: 'Shorts' }, order: 3 },
+  { id: 'long', slug: 'long', name: { en: 'Long', fr: 'Long Format' }, order: 4 },
+  { id: 'motion-graphics', slug: 'motion-graphics', name: { en: 'Motion Graphics', fr: 'Motion Design' }, order: 5 },
+];
+
+// =====================================================================
+// 1B. FOUR OUTCOME-FOCUSED CAPABILITY PILLARS ("WHAT I DELIVER")
+// =====================================================================
+const SERVICES = [
+  {
+    id: 'service-direct-response',
+    slug: 'direct-response-ads',
+    title: {
+      en: 'Direct-Response Ads',
+      fr: 'Publicités Direct-Response',
+    },
+    tagline: {
+      en: 'Scroll-stopping Meta, TikTok & e-commerce spots built to lower CPA.',
+      fr: 'Publicités Meta, TikTok et e-commerce pensées pour réduire le CPA.',
+    },
+    description: {
+      en: 'High-CTR commercial editing engineered around 0–3s hook testing, problem-solution pacing, animated offer callouts, and persuasive sound design.',
+      fr: 'Montage publicitaire haute performance construit autour d’accroches 0–3s testées, démonstrations produit et habillage sonore immersif.',
+    },
+    deliverables: {
+      en: [
+        'Multi-hook A/B testing cut variations',
+        'Kinetic typography & offer callout motion',
+        'Crisp foley accents & vocal ducking mix',
+        'Conversion-calibrated 9:16 social exports',
+      ],
+      fr: [
+        'Déclinaisons multi-accroches pour A/B testing',
+        'Typographie cinétique & mise en valeur produit',
+        'Sound design percutant & mixage vocal',
+        'Exports 9:16 optimisés Meta & TikTok Ads',
+      ],
+    },
+    tools: ['Premiere Pro', 'After Effects', 'CapCut Pro'],
+    highlight: {
+      en: '100k+ organic views & proven ROAS focus',
+      fr: '100k+ vues organiques prouvées',
+    },
+    order: 1,
+  },
+  {
+    id: 'service-authority-reels',
+    slug: 'authority-medical-reels',
+    title: {
+      en: 'Authority & Medical Reels',
+      fr: 'Capsules Autorité & Médicales',
+    },
+    tagline: {
+      en: 'Executive talking-head series for clinicians, educators & creators.',
+      fr: 'Séries face caméra pour médecins, experts et créateurs exigeants.',
+    },
+    description: {
+      en: 'Retention-focused vertical storytelling turning raw studio footage into authoritative, credible, and binge-worthy social series.',
+      fr: 'Montage vertical à haute rétention transformant vos rushs studio en séries crédibles et fluides.',
+    },
+    deliverables: {
+      en: [
+        'Tight dead-air removal with natural cadence',
+        'On-brand clean typography & subtitles',
+        'Studio noise reduction & broadcast EQ',
+        'Consistent multi-episode visual identity',
+      ],
+      fr: [
+        'Élagage précis sans casser le naturel du discours',
+        'Sous-titrage sobre et aligné à la marque',
+        'Nettoyage audio & égalisation studio',
+        'Cohérence colorimétrique multi-épisodes',
+      ],
+    },
+    tools: ['Premiere Pro', 'Audition', 'After Effects'],
+    highlight: {
+      en: 'Built for watch-time & audience trust',
+      fr: 'Conçu pour la rétention & la confiance',
+    },
+    order: 2,
+  },
+  {
+    id: 'service-motion-graphics',
+    slug: 'motion-graphics',
+    title: {
+      en: 'Motion Graphics',
+      fr: 'Motion Design & UI',
+    },
+    tagline: {
+      en: 'Bespoke After Effects character animation, UI mockups & kinetic visuals.',
+      fr: 'Animation vectorielle After Effects, interfaces UI et typographie cinétique.',
+    },
+    description: {
+      en: 'Technical explainers, interactive glass UI showcases, and custom visual compositing that clarify complex products and elevate perceived value.',
+      fr: 'Explainers techniques, démonstrations UI 3D et habillages visuels sur mesure pour valoriser votre produit.',
+    },
+    deliverables: {
+      en: [
+        'Vector character animation & custom rigging',
+        '3D glass card UI & product explainers',
+        'Speed ramps, glow & motion compositing',
+        'Scalable brand motion kits & overlays',
+      ],
+      fr: [
+        'Animation vectorielle et scènes illustrées',
+        'Interfaces UI 3D & explainers techniques',
+        'Speed ramps & compositing After Effects',
+        'Titres animés et packs graphiques dédiés',
+      ],
+    },
+    tools: ['After Effects', 'Illustrator', 'Photoshop'],
+    highlight: {
+      en: 'Studio-grade custom keyframing',
+      fr: 'Animation sur-mesure image par image',
+    },
+    order: 3,
+  },
+  {
+    id: 'service-long-form',
+    slug: 'long-form-storytelling',
+    title: {
+      en: 'Long-Form Storytelling',
+      fr: 'Storytelling Long Format',
+    },
+    tagline: {
+      en: 'Widescreen 16:9 documentaries, broadcast TV segments & YouTube narratives.',
+      fr: 'Documentaires 16:9, sujets TV broadcast et récits YouTube structurés.',
+    },
+    description: {
+      en: 'End-to-end narrative assembly, multi-cam synchronization, documentary pacing, and color grading tailored for widescreen cinema viewing.',
+      fr: 'Montage narratif intégral, synchronisation multi-caméras, rythme documentaire et étalonnage grand format 16:9.',
+    },
+    deliverables: {
+      en: [
+        'Multi-camera studio & field sync assembly',
+        'Editorial storytelling & pacing architecture',
+        'Broadcast lower-thirds & scene transitions',
+        'Multi-track audio mix & widescreen finish',
+      ],
+      fr: [
+        'Synchronisation multi-caméras studio & terrain',
+        'Architecture narrative et gestion du rythme',
+        'Habillage antenne & synthés broadcast',
+        'Mixage audio multi-pistes & rendu 16:9',
+      ],
+    },
+    tools: ['Premiere Pro', 'DaVinci Resolve', 'Audition'],
+    highlight: {
+      en: 'Broadcast & documentary precision',
+      fr: 'Précision documentaire & TV broadcast',
+    },
+    order: 4,
+  },
 ];
 
 // =====================================================================
@@ -185,16 +336,29 @@ const FOLDERS = [
     },
     order: 11,
   },
+  // Long (16:9 Widescreen Showcase Folders)
   {
     id: 'lionsgeek-broadcast',
     slug: 'lionsgeek-broadcast',
     name: { en: 'LionsGeek — Broadcast & Documentary', fr: 'LionsGeek — Journal TV & Documentaire' },
     description: {
-      en: 'Educational — Widescreen 16:9 broadcast news segments, studio duplexes, and documentary editing.',
-      fr: 'Éducatif — Sujets TV grand format 16:9, duplex studio et documentaires LionsGeek.',
+      en: 'Long (16:9) — Widescreen broadcast news segments, studio duplexes, and documentary editing.',
+      fr: 'Long (16:9) — Sujets TV grand format 16:9, duplex studio et documentaires LionsGeek.',
     },
     order: 12,
   },
+  {
+    id: 'widescreen-showcases',
+    slug: 'widescreen-showcases',
+    name: { en: 'Commercial & UI Widescreen (16:9)', fr: 'Campagnes & UI Grand Format (16:9)' },
+    description: {
+      en: 'Long (16:9) — Horizon-wide commercial spots and 3D interactive UI showcases.',
+      fr: 'Long (16:9) — Films publicitaires grand format et présentations Motion UI 16:9.',
+    },
+    order: 13,
+  },
+
+  // Educational: Mindset Podcast
   {
     id: 'mindset-podcast',
     slug: 'mindset-podcast',
@@ -203,10 +367,10 @@ const FOLDERS = [
       en: 'Educational — Long-form podcast moments distilled into high-impact vertical shorts.',
       fr: 'Éducatif — Moments clés de podcast structurés pour l’impact vertical.',
     },
-    order: 13,
+    order: 14,
   },
 
-  // Motion Graphics Folders
+  // Motion Graphics Folders (9:16 Pure)
   {
     id: 'laalaj-motion-ae',
     slug: 'laalaj-motion-ae',
@@ -215,29 +379,29 @@ const FOLDERS = [
       en: 'Motion Graphics — After Effects kinetic callouts, compositing accents, and speed-ramped edits.',
       fr: 'Motion Design — Habillages cinétiques et effets visuels sur After Effects.',
     },
-    order: 14,
+    order: 15,
   },
   {
     id: 'after-effects-explainers',
     slug: 'after-effects-explainers',
     name: { en: 'After Effects & UI Explainers', fr: 'Explainers After Effects & UI' },
     description: {
-      en: 'Motion Graphics — Vector character animation, coding visuals, UI cards, and technical explainers.',
-      fr: 'Motion Design — Animation vectorielle, interfaces UI, séquences code et explainers techniques.',
+      en: 'Motion Graphics — Vertical vector character animation, coding visuals, and technical explainers.',
+      fr: 'Motion Design — Animation vectorielle verticale, séquences code et explainers techniques.',
     },
-    order: 15,
+    order: 16,
   },
 
-  // Standalone Single/One-Offs Folder (Strict Rule: 1-video standalone projects only)
+  // Standalone Single/One-Offs Folder (Strict Rule: 1-video standalone 9:16 projects only)
   {
     id: 'shorts',
     slug: 'shorts',
     name: { en: 'Shorts', fr: 'Shorts (Projets Indépendants)' },
     description: {
-      en: 'Standalone one-off cuts across commercial promos, medical capsules, VFX reels, and creator shorts.',
-      fr: 'Projets indépendants à vidéo unique : spots commerciaux, capsules santé, VFX et formats courts.',
+      en: 'Standalone 9:16 one-off vertical cuts across commercial promos, clinic capsules, VFX reels, and creator edits.',
+      fr: 'Projets indépendants 9:16 à vidéo unique : promos, santé, VFX et formats courts créateurs.',
     },
-    order: 16,
+    order: 17,
   },
 ];
 
@@ -267,10 +431,7 @@ function makeProject({
       ? '16:9 Widescreen HD/4K (1920x1080)'
       : '9:16 Vertical Reel (1080x1920)';
 
-  const categories =
-    folderId === 'shorts' && category !== 'shorts'
-      ? [category, 'shorts']
-      : [category];
+  const categories = [category];
 
   return {
     id,
@@ -954,7 +1115,7 @@ const allProjects = [
     driveId: '1D9dlz4jN8g7Pr1MRW8-3bBXSDsEZZ_Ic',
   }),
 
-  // ---------- 12. LIONSGEEK — BROADCAST & DOCUMENTARY (Educational, 16:9) ----------
+  // ---------- 12. LIONSGEEK — BROADCAST & DOCUMENTARY (Long 16:9) ----------
   makeProject({
     id: 'drive-lionsgeek-orphelisme',
     slug: 'lionsgeek-amo-orphelisme-documentary',
@@ -963,12 +1124,12 @@ const allProjects = [
     descEn: 'Widescreen 16:9 social-impact documentary film co-presented by LionsGeek and AMO, blending emotional storytelling with documentary rhythm.',
     descFr: 'Film documentaire 16:9 présenté par LionsGeek et AMO, alliant récit humain et montage documentaire posé.',
     folderId: 'lionsgeek-broadcast',
-    category: 'educational',
+    category: 'long',
     client: 'LionsGeek / AMO',
     aspectRatio: '16:9',
     roleEn: 'Documentary Video Editor',
     roleFr: 'Monteur Documentaire',
-    tags: ['Educational', 'Documentary', 'LionsGeek', '16:9'],
+    tags: ['Long', 'Documentary', 'LionsGeek', '16:9'],
     driveId: '1TAyFWwNTcVT2bq7262nWc0WL2iHHHB19',
     featured: true,
   }),
@@ -980,10 +1141,10 @@ const allProjects = [
     descEn: 'Broadcast television journalism segment recorded on Coding School / LionsGeek studio set in 16:9 widescreen.',
     descFr: 'Sujet de journal télévisé tourné au studio LionsGeek Coding School au format 16:9.',
     folderId: 'lionsgeek-broadcast',
-    category: 'educational',
+    category: 'long',
     client: 'LionsGeek News',
     aspectRatio: '16:9',
-    tags: ['Educational', 'Broadcast', 'LionsGeek', '16:9'],
+    tags: ['Long', 'Broadcast', 'LionsGeek', '16:9'],
     driveId: '1dqQzt0YiuyD9SeavBYrS_VS7L4saQqmP',
   }),
   makeProject({
@@ -994,10 +1155,10 @@ const allProjects = [
     descEn: 'Multi-track broadcast duplex television edit featuring studio presenter framing and clean audio mix.',
     descFr: 'Montage de duplex télévisé multi-pistes avec cadrage plateau et mixage broadcast.',
     folderId: 'lionsgeek-broadcast',
-    category: 'educational',
+    category: 'long',
     client: 'LionsGeek News',
     aspectRatio: '16:9',
-    tags: ['Educational', 'Broadcast', 'LionsGeek', '16:9'],
+    tags: ['Long', 'Broadcast', 'LionsGeek', '16:9'],
     driveId: '1KvASzF0FQMUmdAnUvaOSSVLwTeFdhvz3',
   }),
   makeProject({
@@ -1008,11 +1169,45 @@ const allProjects = [
     descEn: 'Chroma broadcast news desk chronicle featuring studio overlay graphics and clean lower-thirds.',
     descFr: 'Chronique plateau télévisée avec habillage studio graphique et titrages d’antenne.',
     folderId: 'lionsgeek-broadcast',
-    category: 'educational',
+    category: 'long',
     client: 'LionsGeek News',
     aspectRatio: '16:9',
-    tags: ['Educational', 'Broadcast', 'LionsGeek', '16:9'],
+    tags: ['Long', 'Broadcast', 'LionsGeek', '16:9'],
     driveId: '1tRpnvOrAHw7c7u80xO61c-B5daC0qVT4',
+  }),
+
+  // ---------- 13. COMMERCIAL & UI WIDESCREEN (Long 16:9) ----------
+  makeProject({
+    id: 'drive-ae-murafeqi',
+    slug: 'murafeqi-ui-motion-showcase',
+    titleEn: 'Murafeqi — Interactive UI & Card Motion Reel',
+    titleFr: 'Murafeqi — Showcase Motion UI & Cartes 3D',
+    descEn: 'Widescreen 16:9 After Effects UI motion presentation featuring smooth 3D glass card transitions and kinetic icons.',
+    descFr: 'Présentation motion UI grand format 16:9 réalisée sur After Effects avec cartes 3D fluides et animations vectorielles.',
+    folderId: 'widescreen-showcases',
+    category: 'long',
+    client: 'Murafeqi',
+    aspectRatio: '16:9',
+    roleEn: 'Motion Designer',
+    roleFr: 'Motion Designer',
+    software: ['Adobe After Effects', 'Adobe Illustrator'],
+    tags: ['Long', 'Motion Graphics', 'UI Animation', 'After Effects', '16:9'],
+    driveId: '14OIzoBbwZ9KWyYws6C7-ReQ2pO2RqxuZ',
+    featured: true,
+  }),
+  makeProject({
+    id: 'drive-cigogne-ad',
+    slug: 'cigogne-commercial-ad',
+    titleEn: 'Cigogne — Widescreen Commercial Ad',
+    titleFr: 'Cigogne — Spot Publicitaire 16:9',
+    descEn: 'Widescreen 16:9 commercial film crafted for Cigogne combining clean brand storytelling with crisp pacing.',
+    descFr: 'Film publicitaire 16:9 pour Cigogne alliant narration visuelle et rythme soigné.',
+    folderId: 'widescreen-showcases',
+    category: 'long',
+    client: 'Cigogne',
+    aspectRatio: '16:9',
+    tags: ['Long', 'E-commerce', 'Commercial', '16:9'],
+    driveId: '1_ulFpZwVfgK_KR5Tk2saxEkdrOhostGO',
   }),
 
   // ---------- 13. MINDSET PODCAST CLIPS (Educational) ----------
@@ -1095,7 +1290,7 @@ const allProjects = [
     driveId: '1FnNGyT7PLPmp038jdLYw-EWMoOgo_ZhX',
   }),
 
-  // ---------- 15. AFTER EFFECTS & UI EXPLAINERS (Motion Graphics) ----------
+  // ---------- 15. AFTER EFFECTS & UI EXPLAINERS (Motion Graphics 9:16) ----------
   makeProject({
     id: 'drive-ae-1337-registration',
     slug: '1337-school-registration-motion-explainer',
@@ -1112,23 +1307,6 @@ const allProjects = [
     tags: ['Motion Graphics', 'Character Animation', '1337', 'After Effects'],
     driveId: '1nwmtsk06F4t9H6KZoSZ8u7oG3cVazNnw',
     featured: true,
-  }),
-  makeProject({
-    id: 'drive-ae-murafeqi',
-    slug: 'murafeqi-ui-motion-showcase',
-    titleEn: 'Murafeqi — Interactive UI & Card Motion Reel',
-    titleFr: 'Murafeqi — Showcase Motion UI & Cartes 3D',
-    descEn: 'Widescreen 16:9 After Effects UI motion presentation featuring smooth 3D glass card transitions and kinetic icons.',
-    descFr: 'Présentation motion UI grand format 16:9 réalisée sur After Effects avec cartes 3D fluides et animations vectorielles.',
-    folderId: 'after-effects-explainers',
-    category: 'motion-graphics',
-    client: 'Murafeqi',
-    aspectRatio: '16:9',
-    roleEn: 'Motion Designer',
-    roleFr: 'Motion Designer',
-    software: ['Adobe After Effects', 'Adobe Illustrator'],
-    tags: ['Motion Graphics', 'UI Animation', 'After Effects', '16:9'],
-    driveId: '14OIzoBbwZ9KWyYws6C7-ReQ2pO2RqxuZ',
   }),
   makeProject({
     id: 'drive-ae-what-is-shell',
@@ -1179,7 +1357,7 @@ const allProjects = [
     driveId: '1NuzHK4PDgktTKhdffF9l-H4VAJ6zHkKg',
   }),
 
-  // ---------- 16. SHORTS (STRICTLY STANDALONE SINGLE/ONE-OFF VIDEOS) ----------
+  // ---------- 16. SHORTS (STRICTLY STANDALONE SINGLE/ONE-OFF 9:16 VIDEOS) ----------
   { ...richCastingVoixOff, order: orderSeq++ },
   makeProject({
     id: 'drive-primple-1',
@@ -1189,7 +1367,7 @@ const allProjects = [
     descEn: 'Standalone Moroccan e-commerce commercial spotlighting order fulfillment clarity, branded captions, and studio framing.',
     descFr: 'Spot e-commerce indépendant mettant en avant la gestion de commandes avec sous-titrage sur mesure.',
     folderId: 'shorts',
-    category: 'e-commerce',
+    category: 'shorts',
     client: 'Primple Maroc',
     tags: ['Shorts', 'E-commerce', 'COD', 'Standalone'],
     driveId: '11_sj_2LTKxgtOY7rmrQSrG2cB2U7_Foi',
@@ -1202,24 +1380,10 @@ const allProjects = [
     descEn: 'Standalone 4K UHD mobile product commercial featuring layered kinetic Arabic overlays across the presenter frame.',
     descFr: 'Spot produit 4K UHD indépendant avec incrustations typographiques animées sur plan créateur.',
     folderId: 'shorts',
-    category: 'e-commerce',
+    category: 'shorts',
     client: 'Talki Walkie',
     tags: ['Shorts', 'E-commerce', '4K UHD', 'Standalone'],
     driveId: '1KvFKgxdmjYGQwHqMu3e71OiW3U-4Iyya',
-  }),
-  makeProject({
-    id: 'drive-cigogne-ad',
-    slug: 'cigogne-commercial-ad',
-    titleEn: 'Cigogne — Widescreen Commercial Ad',
-    titleFr: 'Cigogne — Spot Publicitaire 16:9',
-    descEn: 'Standalone 16:9 commercial film crafted for Cigogne combining clean brand storytelling with crisp pacing.',
-    descFr: 'Film publicitaire 16:9 indépendant pour Cigogne alliant narration visuelle et rythme soigné.',
-    folderId: 'shorts',
-    category: 'e-commerce',
-    client: 'Cigogne',
-    aspectRatio: '16:9',
-    tags: ['Shorts', 'E-commerce', 'Commercial', '16:9'],
-    driveId: '1_ulFpZwVfgK_KR5Tk2saxEkdrOhostGO',
   }),
   makeProject({
     id: 'drive-mab-expo-cosy',
@@ -1229,7 +1393,7 @@ const allProjects = [
     descEn: 'Standalone vertical event commercial captured at ICEC Aïn Sebaâ for MAB Expo Casablanca.',
     descFr: 'Vidéo promotionnelle événementielle tournée à l’ICEC Aïn Sebaâ pour la 1ère édition du MAB Expo.',
     folderId: 'shorts',
-    category: 'e-commerce',
+    category: 'shorts',
     client: 'MAB Expo',
     tags: ['Shorts', 'E-commerce', 'Event Promo', 'Standalone'],
     driveId: '1_8sBAwAKz6LKr9-gF-xk8TD2xw5kWUWH',
@@ -1242,7 +1406,7 @@ const allProjects = [
     descEn: 'Standalone stylized showcase driven by inverted color flash VFX transitions and beat-synced sound design.',
     descFr: 'Montage vertical indépendant rythmé par des effets VFX stylisés et transitions synchronisées.',
     folderId: 'shorts',
-    category: 'motion-graphics',
+    category: 'shorts',
     client: 'Oka',
     roleEn: 'Motion Designer & Video Editor',
     roleFr: 'Motion Designer & Monteur Vidéo',
@@ -1257,7 +1421,7 @@ const allProjects = [
     descEn: 'Standalone high-impact VFX-enhanced reel pairing rapid beat cuts with modern studio color flashes.',
     descFr: 'Montage indépendant associant effets visuels précis et coupes rythmées.',
     folderId: 'shorts',
-    category: 'motion-graphics',
+    category: 'shorts',
     client: 'Webtrex',
     roleEn: 'Motion Designer & Video Editor',
     roleFr: 'Motion Designer & Monteur Vidéo',
@@ -1272,7 +1436,7 @@ const allProjects = [
     descEn: 'Standalone medical office educational reel blending authoritative clinical guidance with dynamic visual cuts.',
     descFr: 'Capsule éducative en cabinet médical associant expertise clinique et transitions dynamiques.',
     folderId: 'shorts',
-    category: 'educational',
+    category: 'shorts',
     client: 'Dr. Fatna',
     tags: ['Shorts', 'Educational', 'Medical', 'Standalone'],
     driveId: '1I3p6F58LUu2bCasmk-zwbJH3U2rurJxn',
@@ -1285,7 +1449,7 @@ const allProjects = [
     descEn: 'Standalone talking-head educational short crafted with clean audio isolation and expressive jump cuts.',
     descFr: 'Capsule éducative indépendante en studio avec traitement vocal soigné et rythme soutenu.',
     folderId: 'shorts',
-    category: 'educational',
+    category: 'shorts',
     client: 'Hicham School',
     tags: ['Shorts', 'Educational', 'Standalone'],
     driveId: '1Ouc6roU5k63iEN5ELMPw3BdUEzyQKtlk',
@@ -1547,11 +1711,21 @@ for (const folder of FOLDERS) {
   }
 }
 
+for (const p of combinedProjects.filter((x) => x.published)) {
+  const isLongCat = (p.categories || []).includes('long');
+  if (p.aspectRatio === '16:9' && !isLongCat) {
+    throw new Error(`Published 16:9 project ${p.id} must belong to category 'long'!`);
+  }
+  if (p.aspectRatio !== '16:9' && isLongCat) {
+    throw new Error(`Published non-16:9 project ${p.id} cannot belong to category 'long'!`);
+  }
+}
+
 const finalPayload = {
   settings: baseStore.settings,
   categories: CATEGORIES,
   folders: FOLDERS,
-  services: baseStore.services,
+  services: SERVICES,
   experiences: baseStore.experiences,
   education: baseStore.education,
   skills: baseStore.skills,

@@ -26,141 +26,105 @@ export function Footer({ locale, settings }: FooterProps) {
   const cvFileName = locale === 'fr' ? 'Houssam_CV_FR.pdf' : 'Houssam_CV_ENG.pdf';
 
   return (
-    <footer className="bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] pt-14 pb-10">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12">
-          {/* Identity */}
-          <div className="md:col-span-5">
+    <footer className="bg-[var(--bg-primary)] border-t border-[var(--border-subtle)] py-10 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-[var(--border-subtle)]">
+          {/* Brand Identity (No Purple Dot) */}
+          <div>
             <Link
               href={`/${locale}`}
-              className="inline-flex items-baseline gap-1 font-display text-xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] mb-3"
+              className="inline-flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.025em] text-[var(--text-primary)] mb-1.5"
             >
               <span>Evoless</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+              <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Studio
+              </span>
             </Link>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-xs leading-relaxed mb-5">
+            <p className="text-xs text-[var(--text-secondary)] max-w-xs">
               {t.brandTagline}
             </p>
-
-            <div className="flex items-center gap-3 text-[var(--text-muted)]">
-              {settings.linkedInUrl && (
-                <a
-                  href={settings.linkedInUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  className="p-2 rounded border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
-                >
-                  <LinkedInIcon className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {settings.instagramUrl && (
-                <a
-                  href={settings.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="p-2 rounded border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
-                >
-                  <InstagramIcon className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {settings.xUrl && (
-                <a
-                  href={settings.xUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="X"
-                  className="p-2 rounded border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
-                >
-                  <XIcon className="w-3.5 h-3.5" />
-                </a>
-              )}
-              {settings.youtubeUrl && (
-                <a
-                  href={settings.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube"
-                  className="p-2 rounded border border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
-                >
-                  <YouTubeIcon className="w-3.5 h-3.5" />
-                </a>
-              )}
-            </div>
           </div>
 
-          {/* Navigation */}
-          <div className="md:col-span-3">
-            <h4 className="text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-4">
-              {t.quickLinks}
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
-              <li>
-                <Link href={`/${locale}#work`} className="hover:text-[var(--text-primary)] transition-colors">
-                  {tNav.work}
-                </Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#services`} className="hover:text-[var(--text-primary)] transition-colors">
-                  {tNav.services}
-                </Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#about`} className="hover:text-[var(--text-primary)] transition-colors">
-                  {tNav.about}
-                </Link>
-              </li>
-              <li>
-                <Link href={`/${locale}#contact`} className="hover:text-[var(--text-primary)] transition-colors">
-                  {tNav.contact}
-                </Link>
-              </li>
-              <li>
-                <a
-                  href={cvHref}
-                  download={cvFileName}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--text-primary)] transition-colors"
-                >
-                  {tNav.downloadCv}
-                </a>
-              </li>
-            </ul>
-          </div>
+          {/* Streamlined Navigation Links */}
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--text-secondary)]"
+          >
+            <Link href={`/${locale}#work`} className="hover:text-[var(--text-primary)] transition-colors py-1">
+              {tNav.work}
+            </Link>
+            <Link href={`/${locale}#services`} className="hover:text-[var(--text-primary)] transition-colors py-1">
+              {tNav.services}
+            </Link>
+            <Link href={`/${locale}#about`} className="hover:text-[var(--text-primary)] transition-colors py-1">
+              {tNav.about}
+            </Link>
+            <a
+              href={cvHref}
+              download={cvFileName}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--text-primary)] transition-colors py-1"
+            >
+              {tNav.downloadCv}
+            </a>
+          </nav>
 
-          {/* Direct Contact */}
-          <div className="md:col-span-4">
-            <h4 className="text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-4">
-              {t.contactDirect}
-            </h4>
-            <div className="space-y-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
+          {/* Compact Social Bar */}
+          <div className="flex items-center gap-2 text-[var(--text-muted)]">
+            {settings.linkedInUrl && (
               <a
-                href={`mailto:${settings.contactEmail}`}
-                className="block hover:text-[var(--text-primary)] transition-colors"
-              >
-                {settings.contactEmail}
-              </a>
-              <a
-                href={`https://wa.me/${settings.whatsappNumber}`}
+                href={settings.linkedInUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block font-mono tabular-nums hover:text-[var(--text-primary)] transition-colors"
+                aria-label="LinkedIn"
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
               >
-                {settings.phone}
+                <LinkedInIcon className="w-3.5 h-3.5" />
               </a>
-              <p className="text-[var(--text-muted)]">{settings.location}</p>
-            </div>
+            )}
+            {settings.instagramUrl && (
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {settings.xUrl && (
+              <a
+                href={settings.xUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X"
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
+              >
+                <XIcon className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {settings.youtubeUrl && (
+              <a
+                href={settings.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="w-10 h-10 flex items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors"
+              >
+                <YouTubeIcon className="w-3.5 h-3.5" />
+              </a>
+            )}
           </div>
         </div>
 
         {/* Bottom Copyright & Discreet Studio Access */}
-        <div className="pt-7 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
           <Link
             id="copyright-admin-link"
             href="/studio"
-            className="text-inherit hover:text-[var(--text-secondary)] transition-colors cursor-pointer select-none"
+            className="text-inherit hover:text-[var(--text-secondary)] transition-colors cursor-pointer select-none py-1"
           >
             © {new Date().getFullYear()} Evoless · Houssam Elmsafer. {t.rights}
           </Link>
@@ -168,7 +132,7 @@ export function Footer({ locale, settings }: FooterProps) {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="min-h-[40px] px-3.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] transition-colors cursor-pointer"
           >
             <span>{t.backToTop}</span>
             <ArrowUp className="w-3.5 h-3.5" />

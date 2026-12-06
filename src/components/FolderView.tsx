@@ -81,6 +81,7 @@ export function FolderView({
                 poster={activeVideo.thumbnail}
                 aspectRatio={activeVideo.aspectRatio}
                 title={activeTitle}
+                r2Key={activeVideo.r2Key}
                 bunnyLibraryId={activeVideo.bunnyLibraryId}
                 bunnyVideoId={activeVideo.bunnyVideoId}
               />
@@ -90,9 +91,10 @@ export function FolderView({
               <div>
                 {/* Best One badge strictly separate above title */}
                 {activeVideo.id === bestOne.id && (
-                  <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--accent)] mb-3">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                    <span>Best One</span>
+                  <div className="mb-3">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-[0.12em] border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] backdrop-blur-md text-[var(--accent)]">
+                      Best One
+                    </span>
                   </div>
                 )}
 
@@ -178,13 +180,19 @@ export function FolderView({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            <div
+              className={
+                remainingVideos.every((p) => p.aspectRatio === '16:9')
+                  ? 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6'
+              }
+            >
               {remainingVideos.map((proj) => (
                 <div
                   key={proj.id}
                   className={
                     activeVideo.id === proj.id
-                      ? 'ring-1 ring-[var(--accent)] rounded-lg p-2 -m-2 transition-all'
+                      ? 'ring-1 ring-[var(--accent)] rounded-xl p-1 -m-1 transition-all'
                       : ''
                   }
                 >

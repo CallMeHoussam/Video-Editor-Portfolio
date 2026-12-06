@@ -54,11 +54,11 @@ export function VideoPlayer({
 
   const aspectClass =
     {
-      '16:9': 'aspect-video w-full',
-      '9:16': 'aspect-[9/16] w-full max-w-[380px] mx-auto',
-      '1:1': 'aspect-square w-full max-w-[500px] mx-auto',
-      '4:5': 'aspect-[4/5] w-full max-w-[440px] mx-auto',
-    }[aspectRatio] || 'aspect-video w-full';
+      '16:9': 'aspect-video w-full max-w-[min(920px,calc(74dvh*16/9))] mx-auto',
+      '9:16': 'aspect-[9/16] w-full max-w-[min(390px,calc(74dvh*9/16))] mx-auto',
+      '1:1': 'aspect-square w-full max-w-[min(500px,74dvh)] mx-auto',
+      '4:5': 'aspect-[4/5] w-full max-w-[min(440px,calc(74dvh*4/5))] mx-auto',
+    }[aspectRatio] || 'aspect-video w-full max-w-[min(920px,calc(74dvh*16/9))] mx-auto';
 
   // Resolve Cloudflare R2 signed playback URL
   useEffect(() => {
@@ -472,7 +472,7 @@ export function VideoPlayer({
                 value={currentTime}
                 onChange={handleSeek}
                 aria-label="Video scrubber"
-                className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer accent-[#8B74FF]"
+                className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer accent-[#E6D2AF]"
               />
 
               <div className="flex items-center justify-between text-xs text-white/90">

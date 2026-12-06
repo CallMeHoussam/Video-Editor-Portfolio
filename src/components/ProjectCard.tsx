@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Locale, Project } from '@/types/portfolio';
 import { VideoThumbnail } from './VideoThumbnail';
+import { ArrowUpRight } from 'lucide-react';
 
 interface ProjectCardProps {
   project: Project;
@@ -42,15 +43,15 @@ export function ProjectCard({
 
   return (
     <article
-      className="group flex flex-col"
+      className="group flex flex-col rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-elevated)] transition-all duration-300 p-3"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Clean video thumbnail frame with exact aspect ratio */}
+      {/* Pure Video Thumbnail Container (carries 100% of color weight) */}
       <Link
         href={`/${locale}/work/${project.slug}`}
         onClick={handleFrameClick}
-        className={`relative block w-full overflow-hidden rounded-md border border-[var(--border-subtle)] group-hover:border-[var(--border-hover)] transition-colors duration-300 bg-[#0E0E12] ${aspectClass}`}
+        className={`relative block w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[#09090B] ${aspectClass}`}
       >
         <VideoThumbnail
           thumbnailUrl={project.thumbnail}
@@ -62,25 +63,35 @@ export function ProjectCard({
         />
       </Link>
 
-      {/* Strictly separated metadata below frame — Best One never overlaps title */}
-      <div className="pt-3.5 flex flex-col gap-1">
-        {(showBestOneBadge || project.featured) && (
-          <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--accent)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-            <span>Best One</span>
-          </div>
-        )}
+      {/* Clean Elevated Metadata Block */}
+      <div className="pt-3.5 px-1 pb-1 flex flex-col flex-1 justify-between gap-2.5">
+        <div>
+          {(showBestOneBadge || project.featured) && (
+            <div className="mb-2">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-[0.12em] border border-[var(--accent-border)] bg-[var(--accent-badge-bg)] backdrop-blur-md text-[var(--accent)]">
+                Best One
+              </span>
+            </div>
+          )}
 
-        <Link
-          href={`/${locale}/work/${project.slug}`}
-          className="font-display text-base sm:text-[17px] font-medium leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2"
-        >
-          {title}
-        </Link>
+          <Link
+            href={`/${locale}/work/${project.slug}`}
+            className="font-display text-[15px] sm:text-base font-medium leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 block"
+          >
+            {title}
+          </Link>
+        </div>
 
-        <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
           <span className="truncate">{project.client || role}</span>
-          <span className="tabular-nums shrink-0">{project.year}</span>
+          <Link
+            href={`/${locale}/work/${project.slug}`}
+            className="inline-flex items-center gap-0.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shrink-0 transition-colors"
+            title={locale === 'fr' ? 'Étude de cas' : 'Case Study'}
+          >
+            <span>{project.aspectRatio || '16:9'}</span>
+            <ArrowUpRight className="w-3 h-3" />
+          </Link>
         </div>
       </div>
     </article>
