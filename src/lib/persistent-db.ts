@@ -1,16 +1,13 @@
-import { neon, neonConfig } from '@neondatabase/serverless';
+import { neon } from '@neondatabase/serverless';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { PortfolioData } from '@/types/portfolio';
 import { getR2Client } from './r2-client';
 
-// Disable WebSocket requirement for simple pooled HTTP queries
-neonConfig.fetchConnectionCache = true;
-
 export type PersistentDbProvider =
+  | 'supabase'
   | 'neon'
   | 'postgres'
-  | 'supabase'
   | 'upstash-kv'
   | 'cloudflare-r2'
   | 'local-json';
@@ -21,6 +18,7 @@ export interface DbConfigStatus {
   connectionStringMasked?: string;
   tableName: string;
   label: string;
+  isServiceRole?: boolean;
 }
 
 export type DbLoadResult =
@@ -49,16 +47,20 @@ function getPostgresUrl(): string | null {
   );
 }
 
-function getSupabaseCreds(): { url: string; key: string } | null {
+function getSupabaseCreds(): { url: string; key: string; isServiceRole: boolean } | null {
   const url =
     process.env.SUPABASE_URL?.trim() ||
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key =
+  const serviceKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.SUPABASE_ANON_KEY?.trim();
+    process.env.SUPABASE_SECRET_KEY?.trim();
+  const anonKey =
+    process.env.SUPABASE_ANON_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
+  const key = serviceKey || anonKey;
   if (url && key) {
-    return { url, key };
+    return { url, key, isServiceRole: Boolean(serviceKey) };
   }
   return null;
 }
@@ -77,68 +79,95 @@ function getKvCreds(): { url: string; token: string } | null {
   return null;
 }
 
+function resolveSupabaseStatus(): DbConfigStatus | null {
+  const supabase = getSupabaseCreds();
+  if (!supabase) return null;
+  return {
+    provider: 'supabase',
+    isConfigured: true,
+    connectionStringMasked: supabase.url,
+    tableName: TABLE_NAME,
+    label: supabase.isServiceRole ? 'Supabase' : 'Supabase (Anon Key)',
+    isServiceRole: supabase.isServiceRole,
+  };
+}
+
+function resolvePostgresStatus(): DbConfigStatus | null {
+  const postgresUrl = getPostgresUrl();
+  if (!postgresUrl) return null;
+  let masked = 'configured';
+  try {
+    const u = new URL(postgresUrl);
+    masked = `${u.protocol}//${u.username ? '***@' : ''}${u.host}${u.pathname}`;
+  } catch {
+    // ignore parse error
+  }
+  const isNeon = postgresUrl.includes('neon.tech');
+  return {
+    provider: isNeon ? 'neon' : 'postgres',
+    isConfigured: true,
+    connectionStringMasked: masked,
+    tableName: TABLE_NAME,
+    label: isNeon ? 'Neon Postgres' : 'PostgreSQL',
+  };
+}
+
+function resolveKvStatus(): DbConfigStatus | null {
+  const kv = getKvCreds();
+  if (!kv) return null;
+  return {
+    provider: 'upstash-kv',
+    isConfigured: true,
+    connectionStringMasked: kv.url,
+    tableName: KV_KEY,
+    label: 'Upstash / Vercel KV',
+  };
+}
+
+function resolveR2Status(): DbConfigStatus | null {
+  const r2 = getR2Client();
+  if (!r2) return null;
+  return {
+    provider: 'cloudflare-r2',
+    isConfigured: true,
+    connectionStringMasked: `r2://${r2.config.bucketName}/${R2_STORE_KEY}`,
+    tableName: R2_STORE_KEY,
+    label: 'Cloudflare R2',
+  };
+}
+
 /**
- * Returns configuration status of external persistent database/storage.
+ * Returns active external persistent backend.
+ * Prioritizes Supabase over leftover POSTGRES_URL/Neon env vars (unless CMS_DB_PROVIDER overrides).
  */
 export function getDbConfigStatus(): DbConfigStatus {
-  const postgresUrl = getPostgresUrl();
-  if (postgresUrl) {
-    let masked = 'configured';
-    try {
-      const u = new URL(postgresUrl);
-      masked = `${u.protocol}//${u.username ? '***@' : ''}${u.host}${u.pathname}`;
-    } catch {
-      // ignore parse error
+  const forced = process.env.CMS_DB_PROVIDER?.trim().toLowerCase();
+
+  if (forced === 'neon' || forced === 'postgres') {
+    const pg = resolvePostgresStatus();
+    if (pg) return pg;
+  } else if (forced === 'supabase') {
+    const sb = resolveSupabaseStatus();
+    if (sb) return sb;
+  } else if (forced === 'upstash-kv' || forced === 'kv') {
+    const kv = resolveKvStatus();
+    if (kv) return kv;
+  } else if (forced === 'cloudflare-r2' || forced === 'r2') {
+    const r2 = resolveR2Status();
+    if (r2) return r2;
+  }
+
+  return (
+    resolveSupabaseStatus() ||
+    resolvePostgresStatus() ||
+    resolveKvStatus() ||
+    resolveR2Status() || {
+      provider: 'local-json',
+      isConfigured: false,
+      tableName: TABLE_NAME,
+      label: 'Local JSON File',
     }
-    const isNeon = postgresUrl.includes('neon.tech');
-    return {
-      provider: isNeon ? 'neon' : 'postgres',
-      isConfigured: true,
-      connectionStringMasked: masked,
-      tableName: TABLE_NAME,
-      label: isNeon ? 'Neon Postgres' : 'PostgreSQL',
-    };
-  }
-
-  const supabase = getSupabaseCreds();
-  if (supabase) {
-    return {
-      provider: 'supabase',
-      isConfigured: true,
-      connectionStringMasked: supabase.url,
-      tableName: TABLE_NAME,
-      label: 'Supabase',
-    };
-  }
-
-  const kv = getKvCreds();
-  if (kv) {
-    return {
-      provider: 'upstash-kv',
-      isConfigured: true,
-      connectionStringMasked: kv.url,
-      tableName: KV_KEY,
-      label: 'Upstash / Vercel KV',
-    };
-  }
-
-  const r2 = getR2Client();
-  if (r2) {
-    return {
-      provider: 'cloudflare-r2',
-      isConfigured: true,
-      connectionStringMasked: `r2://${r2.config.bucketName}/${R2_STORE_KEY}`,
-      tableName: R2_STORE_KEY,
-      label: 'Cloudflare R2',
-    };
-  }
-
-  return {
-    provider: 'local-json',
-    isConfigured: false,
-    tableName: TABLE_NAME,
-    label: 'Local JSON File',
-  };
+  );
 }
 
 let neonQueryFn: ReturnType<typeof neon> | null = null;
@@ -165,6 +194,10 @@ function getSupabase() {
   if (!supabaseClient || supabaseKeyPair !== sig) {
     supabaseClient = createClient(creds.url, creds.key, {
       auth: { persistSession: false },
+      global: {
+        // Bypass Next.js Data Cache so every SSR/API read reflects latest DB writes immediately
+        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+      },
     });
     supabaseKeyPair = sig;
   }
@@ -206,7 +239,7 @@ function parseMaybePortfolioData(raw: unknown): PortfolioData | null {
 }
 
 /**
- * Reads portfolio data from the configured persistent backend without caching.
+ * Reads portfolio data from the active persistent backend without caching.
  * Explicitly distinguishes between "empty" (safe to seed) and "error" (never overwrite).
  */
 export async function loadPortfolioDataFromDb(): Promise<DbLoadResult> {
@@ -215,32 +248,9 @@ export async function loadPortfolioDataFromDb(): Promise<DbLoadResult> {
     return { status: 'unconfigured' };
   }
 
-  // 1. Neon / PostgreSQL
-  const sql = getNeonQuery();
-  if (sql) {
-    try {
-      await ensurePostgresTable();
-      const rows = (await sql`
-        SELECT data FROM evoless_portfolio_store WHERE id = 'main' LIMIT 1;
-      `) as unknown as Array<{ data: unknown }>;
-
-      if (Array.isArray(rows) && rows.length > 0 && rows[0]?.data) {
-        const parsed = parseMaybePortfolioData(rows[0].data);
-        if (parsed) {
-          return { status: 'found', data: parsed, provider: status.provider };
-        }
-      }
-      return { status: 'empty', provider: status.provider };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error('[Persistent DB - Postgres Load Error]:', msg);
-      return { status: 'error', provider: status.provider, error: msg };
-    }
-  }
-
-  // 2. Supabase
-  const supabase = getSupabase();
-  if (supabase) {
+  if (status.provider === 'supabase') {
+    const supabase = getSupabase();
+    if (!supabase) return { status: 'unconfigured' };
     try {
       const { data, error } = await supabase
         .from(TABLE_NAME)
@@ -265,9 +275,32 @@ export async function loadPortfolioDataFromDb(): Promise<DbLoadResult> {
     }
   }
 
-  // 3. Upstash / Vercel KV REST API
-  const kv = getKvCreds();
-  if (kv) {
+  if (status.provider === 'neon' || status.provider === 'postgres') {
+    const sql = getNeonQuery();
+    if (!sql) return { status: 'unconfigured' };
+    try {
+      await ensurePostgresTable();
+      const rows = (await sql`
+        SELECT data FROM evoless_portfolio_store WHERE id = 'main' LIMIT 1;
+      `) as unknown as Array<{ data: unknown }>;
+
+      if (Array.isArray(rows) && rows.length > 0 && rows[0]?.data) {
+        const parsed = parseMaybePortfolioData(rows[0].data);
+        if (parsed) {
+          return { status: 'found', data: parsed, provider: status.provider };
+        }
+      }
+      return { status: 'empty', provider: status.provider };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[Persistent DB - Postgres Load Error]:', msg);
+      return { status: 'error', provider: status.provider, error: msg };
+    }
+  }
+
+  if (status.provider === 'upstash-kv') {
+    const kv = getKvCreds();
+    if (!kv) return { status: 'unconfigured' };
     try {
       const res = await fetch(`${kv.url}/get/${encodeURIComponent(KV_KEY)}`, {
         method: 'GET',
@@ -294,9 +327,9 @@ export async function loadPortfolioDataFromDb(): Promise<DbLoadResult> {
     }
   }
 
-  // 4. Cloudflare R2 bucket store
-  const r2 = getR2Client();
-  if (r2) {
+  if (status.provider === 'cloudflare-r2') {
+    const r2 = getR2Client();
+    if (!r2) return { status: 'unconfigured' };
     try {
       const obj = await r2.client.send(
         new GetObjectCommand({
@@ -333,8 +366,9 @@ export async function seedPortfolioDataInDbIfEmpty(data: PortfolioData): Promise
     return { ok: false, provider: 'local-json', error: 'No persistent storage configured.' };
   }
 
-  const sql = getNeonQuery();
-  if (sql) {
+  if (status.provider === 'neon' || status.provider === 'postgres') {
+    const sql = getNeonQuery();
+    if (!sql) return { ok: false, provider: status.provider, error: 'Missing Postgres connection string.' };
     try {
       await ensurePostgresTable();
       await sql`
@@ -355,7 +389,7 @@ export async function seedPortfolioDataInDbIfEmpty(data: PortfolioData): Promise
 }
 
 /**
- * Persists portfolio data into the configured persistent database/storage backend.
+ * Persists portfolio data into the active persistent backend.
  * Survives Vercel redeployments, branch deploys, and serverless cold starts.
  */
 export async function savePortfolioDataToDb(data: PortfolioData): Promise<DbSaveResult> {
@@ -364,29 +398,9 @@ export async function savePortfolioDataToDb(data: PortfolioData): Promise<DbSave
     return { ok: false, provider: 'local-json', error: 'No persistent storage configured.' };
   }
 
-  // 1. Neon / PostgreSQL
-  const sql = getNeonQuery();
-  if (sql) {
-    try {
-      await ensurePostgresTable();
-      await sql`
-        INSERT INTO evoless_portfolio_store (id, data, updated_at)
-        VALUES ('main', ${JSON.stringify(data)}::jsonb, NOW())
-        ON CONFLICT (id) DO UPDATE SET
-          data = EXCLUDED.data,
-          updated_at = NOW();
-      `;
-      return { ok: true, provider: status.provider };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error('[Persistent DB - Postgres Save Error]:', msg);
-      return { ok: false, provider: status.provider, error: msg };
-    }
-  }
-
-  // 2. Supabase
-  const supabase = getSupabase();
-  if (supabase) {
+  if (status.provider === 'supabase') {
+    const supabase = getSupabase();
+    if (!supabase) return { ok: false, provider: 'supabase', error: 'Supabase credentials missing.' };
     try {
       const { error } = await supabase.from(TABLE_NAME).upsert({
         id: 'main',
@@ -405,9 +419,29 @@ export async function savePortfolioDataToDb(data: PortfolioData): Promise<DbSave
     }
   }
 
-  // 3. Upstash / Vercel KV REST API
-  const kv = getKvCreds();
-  if (kv) {
+  if (status.provider === 'neon' || status.provider === 'postgres') {
+    const sql = getNeonQuery();
+    if (!sql) return { ok: false, provider: status.provider, error: 'Missing Postgres connection string.' };
+    try {
+      await ensurePostgresTable();
+      await sql`
+        INSERT INTO evoless_portfolio_store (id, data, updated_at)
+        VALUES ('main', ${JSON.stringify(data)}::jsonb, NOW())
+        ON CONFLICT (id) DO UPDATE SET
+          data = EXCLUDED.data,
+          updated_at = NOW();
+      `;
+      return { ok: true, provider: status.provider };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[Persistent DB - Postgres Save Error]:', msg);
+      return { ok: false, provider: status.provider, error: msg };
+    }
+  }
+
+  if (status.provider === 'upstash-kv') {
+    const kv = getKvCreds();
+    if (!kv) return { ok: false, provider: 'upstash-kv', error: 'Missing KV credentials.' };
     try {
       const res = await fetch(`${kv.url}/set/${encodeURIComponent(KV_KEY)}`, {
         method: 'POST',
@@ -430,9 +464,9 @@ export async function savePortfolioDataToDb(data: PortfolioData): Promise<DbSave
     }
   }
 
-  // 4. Cloudflare R2 bucket store
-  const r2 = getR2Client();
-  if (r2) {
+  if (status.provider === 'cloudflare-r2') {
+    const r2 = getR2Client();
+    if (!r2) return { ok: false, provider: 'cloudflare-r2', error: 'Missing R2 credentials.' };
     try {
       await r2.client.send(
         new PutObjectCommand({
