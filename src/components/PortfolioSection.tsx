@@ -20,11 +20,13 @@ interface PortfolioSectionProps {
 export function PortfolioSection({
   locale,
   projects,
+  categories = [],
   folders = [],
 }: PortfolioSectionProps) {
   const t = translations[locale].portfolio;
   const [viewMode, setViewMode] = useState<'folders' | 'all'>('folders');
   const [selectedFolderFilter, setSelectedFolderFilter] = useState<string>('all');
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [activeTheaterProject, setActiveTheaterProject] = useState<Project | null>(null);
   const [hoveredBestId, setHoveredBestId] = useState<string | null>(null);
 
@@ -75,10 +77,25 @@ export function PortfolioSection({
       ? publishedFolders
       : publishedFolders.filter((entry) => entry.folder.id === selectedFolderFilter);
 
-  const filteredAllProjects =
-    selectedFolderFilter === 'all'
-      ? projects
-      : projects.filter((p) => p.folderId === selectedFolderFilter);
+  // Curated "All" view: strictly 1 representative Best One video per folder
+  const curatedAllProjects: Project[] = publishedFolders.map((entry) => entry.bestOne);
+
+  const activeCategories = categories.filter((cat) =>
+    curatedAllProjects.some((p) => (p.categories || []).includes(cat.id) || p.folderId === cat.id)
+  );
+
+  const filteredCuratedProjects =
+    selectedCategoryFilter === 'all'
+      ? curatedAllProjects
+      : curatedAllProjects.filter(
+          (p) =>
+            (p.categories || []).includes(selectedCategoryFilter) ||
+            p.folderId === selectedCategoryFilter
+        );
+
+  const folderNameMap = new Map(
+    folders.map((f) => [f.id, f.name[locale] || f.name.en])
+  );
 
   const renderSeparatedAspectGrid = (items: Project[], folderName?: string) => {
     const portraitItems = items.filter(
@@ -97,7 +114,7 @@ export function PortfolioSection({
                 key={proj.id}
                 project={proj}
                 locale={locale}
-                folderName={folderName}
+                folderName={folderName || (proj.folderId ? folderNameMap.get(proj.folderId) : undefined)}
                 onQuickWatch={setActiveTheaterProject}
               />
             ))}
@@ -111,7 +128,7 @@ export function PortfolioSection({
                 key={proj.id}
                 project={proj}
                 locale={locale}
-                folderName={folderName}
+                folderName={folderName || (proj.folderId ? folderNameMap.get(proj.folderId) : undefined)}
                 onQuickWatch={setActiveTheaterProject}
               />
             ))}
@@ -161,13 +178,13 @@ export function PortfolioSection({
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {locale === 'fr' ? `Toutes les coupes (${projects.length})` : `All Cuts (${projects.length})`}
+                {locale === 'fr' ? `Sélection (${curatedAllProjects.length})` : `All (${curatedAllProjects.length})`}
               </button>
             </div>
           </div>
 
-          {/* Client Folder Filter Strip when multiple folders are active */}
-          {publishedFolders.length > 1 && (
+          {/* Filter Strip: Folders in "Client Folders" mode, Content Type Categories in "All" mode */}
+          {viewMode === 'folders' && publishedFolders.length > 1 && (
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-12 text-xs">
               <button
                 type="button"
@@ -196,6 +213,43 @@ export function PortfolioSection({
                   <span className="text-[var(--text-dim)] tabular-nums">({count})</span>
                 </button>
               ))}
+            </div>
+          )}
+
+          {viewMode === 'all' && activeCategories.length > 1 && (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-10 text-xs">
+              <button
+                type="button"
+                onClick={() => setSelectedCategoryFilter('all')}
+                className={`py-1 transition-colors cursor-pointer ${
+                  selectedCategoryFilter === 'all'
+                    ? 'text-[var(--text-primary)] font-semibold underline decoration-[var(--accent)] underline-offset-4'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.allCategories}
+              </button>
+
+              {activeCategories.map((cat) => {
+                const catCount = curatedAllProjects.filter(
+                  (p) => (p.categories || []).includes(cat.id) || p.folderId === cat.id
+                ).length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategoryFilter(cat.id)}
+                    className={`py-1 transition-colors cursor-pointer ${
+                      selectedCategoryFilter === cat.id
+                        ? 'text-[var(--text-primary)] font-semibold underline decoration-[var(--accent)] underline-offset-4'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {cat.name[locale] || cat.name.en}{' '}
+                    <span className="text-[var(--text-dim)] tabular-nums">({catCount})</span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </Reveal>
@@ -391,9 +445,16 @@ export function PortfolioSection({
           </div>
         ) : (
           /* ============================================== */
-          /* ALL CUTS GRID                                  */
+          /* CURATED "ALL" VIEW (1 LEAD CUT PER FOLDER)     */
           /* ============================================== */
-          <div>{renderSeparatedAspectGrid(filteredAllProjects)}</div>
+          <div>
+            <p className="text-xs text-[var(--text-muted)] mb-8">
+              {locale === 'fr'
+                ? 'Un film représentatif par dossier client — sélectionnez « Dossiers Clients » pour parcourir les séries complètes.'
+                : 'Curated overview showing one representative cut per folder — open Client Folders to browse complete series.'}
+            </p>
+            {renderSeparatedAspectGrid(filteredCuratedProjects)}
+          </div>
         )}
       </div>
 
